@@ -15,3 +15,14 @@ export type {
   ExportRagFilesOptions,
   ExportRagFilesResult
 } from "./rag-exporter.js";
+
+export { C4McpToolService } from "./tools.js";
+export type {
+  SystemOverviewDTO,
+  ContainerSummaryDTO,
+  DependencyResultDTO,
+  SearchElementsInput
+} from "./tools.js";
+
+export { createC4McpServer, startC4McpStdioServer } from "./server.js";
+export type { StartedMcpStdioServer } from "./server.js";

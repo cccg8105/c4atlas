@@ -17,6 +17,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@c4atlas/core": "workspace:*"
+    "@c4atlas/core": "workspace:*",
+    "@c4atlas/index": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^4.6.6"
   }
 }

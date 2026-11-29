@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { runExportCommand } from "./commands/export.js";
+import { runMcpCommand } from "./commands/mcp.js";
 import { runValidateCommand } from "./commands/validate.js";
 
 const program = new Command();
@@ -45,5 +46,17 @@ program
       process.exitCode = code;
     }
   );
+
+program
+  .command("mcp")
+  .description("Inicia el servidor MCP local de solo lectura sobre transporte stdio")
+  .option("-d, --dir <path>", "Directorio raiz del proyecto")
+  .option("-f, --file <path>", "Ruta relativa al archivo del modelo (por defecto c4atlas.yaml)")
+  .action(async (opts: { dir?: string; file?: string }) => {
+    const code = await runMcpCommand(opts);
+    if (code !== 0) {
+      process.exitCode = code;
+    }
+  });
 
 await program.parseAsync(process.argv);

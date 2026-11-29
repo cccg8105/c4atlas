@@ -88,11 +88,13 @@
 - **Artefactos a Modificar / Crear:**
   - `packages/mcp/src/server.ts` [NEW]
   - `packages/mcp/src/tools.ts` [NEW]
+  - `packages/mcp/src/index.ts` [MODIFY]
   - `apps/cli/src/commands/mcp.ts` [NEW]
+  - `apps/cli/src/index.ts` [MODIFY]
   - `tests/mcp-server.spec.ts` [NEW]
 - **Restricciones:** Modo estrictamente solo lectura (`[BR-01]`); transporte `stdio` local sin envio de datos a terceros.
 #### Criterios de Aceptación:
-- [ ] Expone `get_system_overview`, `list_containers`, `get_dependencies` y `search_elements` con redaccion aplicada.
+- [x] Expone `get_system_overview`, `list_containers`, `get_dependencies` y `search_elements` con redaccion aplicada.
 
 ---
 
