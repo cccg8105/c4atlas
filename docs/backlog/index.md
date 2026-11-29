@@ -11,8 +11,8 @@
 
 ## Estado Operativo del Proyecto
 
-- **Version Actual:** `v1.1.0`
-- **Milestone Activo:** `v1.2.0`
+- **Version Actual:** `v1.2.0`
+- **Milestone Activo:** `v1.3.0`
 - **Esquema de Versionamiento Activo:** `SemVer 2.0.0` (ver [`versioning-strategy.md`](./versioning-strategy.md))
 
 ---
@@ -28,14 +28,11 @@
 
 ---
 
-## Resumen del Milestone Activo (`v1.2.0`)
+## Resumen del Milestone Activo (`v1.3.0`)
 
 <!-- SYNC:BACKLOG_TABLE:START -->
 | ID Requerimiento | Titulo | Impacto | Prioridad | Estado | Ref. Funcional | Ref. Tecnica |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`REQ-DESK-EXPORT-001`](pending.md#req-desk-export-001-motor-de-exportacion-headless-svg-png-y-mermaid-c4) | Motor de Exportacion Headless (SVG, PNG y Mermaid C4) | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md` | `docs/technical/modular-architecture.md`, `docs/technical/tech-stack.md` |
-| [`REQ-DESK-MCP-001`](pending.md#req-desk-mcp-001-politicas-de-privacidad-redaccion-y-exportacion-rag) | Politicas de Privacidad, Redaccion y Exportacion RAG | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md` | `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md` |
-| [`REQ-DESK-MCP-002`](pending.md#req-desk-mcp-002-servidor-mcp-local-de-solo-lectura-sobre-ladybugdb) | Servidor MCP Local de Solo Lectura sobre LadybugDB | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md` |
 | [`REQ-DESK-DESKTOP-001`](pending.md#req-desk-desktop-001-shell-electron-ipc-seguro-y-sistema-de-temas-c4) | Shell Electron, IPC Seguro y Sistema de Temas C4 | `MINOR` | `P1` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-01-edicion-hibrida.md` | `docs/technical/windowing-and-os-contracts.md`, `docs/design/tokens-and-themes.md` |
 | [`REQ-DESK-DESKTOP-002`](pending.md#req-desk-desktop-002-visor-interactivo-c4-react-flow-elkjs-drill-down-y-filtros) | Visor Interactivo C4 (React Flow + ELK.js, Drill-down y Filtros) | `MINOR` | `P1` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-02-exploracion-interactiva.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/tech-stack.md`, `docs/design/tokens-and-themes.md` |
 | [`REQ-DESK-DESKTOP-003`](pending.md#req-desk-desktop-003-reproductor-de-flujos-dinamicos-y-analisis-visual-de-impacto) | Reproductor de Flujos Dinamicos y Analisis Visual de Impacto | `MINOR` | `P2` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-02-exploracion-interactiva.md`, `docs/functional/use-cases/UC-CORE-02-vistas-dinamicas.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/modular-architecture.md` |

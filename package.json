@@ -1,6 +1,6 @@
 {
   "name": "c4atlas",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Local-first C4 model architecture modeling, interactive visualization, and AI knowledge base tool",
   "homepage": "https://github.com/cccg8105/c4atlas#readme",
@@ -20,9 +20,10 @@
     "build": "pnpm -r build"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
     "@types/node": "^22.10.0",
     "electron": "^45.5.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }

@@ -99,3 +99,77 @@
 #### Criterios de Aceptación:
 - [x] Esquema Zod C4 validado con pruebas unitarias en Vitest para elementos, relaciones y niveles de sensibilidad.
 - [x] `dspec check` y `dspec check --security` finalizan sin errores.
+
+---
+
+## Release v1.2.0 (Actualizado: 2026-11-29)
+
+### [REQ-DESK-MCP-002] Servidor MCP Local de Solo Lectura sobre LadybugDB
+- **Fecha de Resolución:** `2026-11-29`
+- **Prioridad:** P1
+- **Tipo:** Feature (MINOR)
+- **Alcance (Scope):** domain-only
+- **Versión Objetivo:** `v1.2.0`
+- **Flujos UX (`UF-*`):** `N/A`
+- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md`
+- **Referencias Técnicas:** `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md`
+#### Fronteras y Artefactos:
+- **Módulos Afectados:** `mcp`, `index`, `cli`
+- **Artefactos a Modificar / Crear:**
+  - `packages/mcp/src/server.ts` [NEW]
+  - `packages/mcp/src/tools.ts` [NEW]
+  - `packages/mcp/src/index.ts` [MODIFY]
+  - `apps/cli/src/commands/mcp.ts` [NEW]
+  - `apps/cli/src/index.ts` [MODIFY]
+  - `tests/mcp-server.spec.ts` [NEW]
+- **Restricciones:** Modo estrictamente solo lectura (`[BR-01]`); transporte `stdio` local sin envio de datos a terceros.
+#### Criterios de Aceptación:
+- [x] Expone `get_system_overview`, `list_containers`, `get_dependencies` y `search_elements` con redaccion aplicada.
+
+
+### [REQ-DESK-MCP-001] Politicas de Privacidad, Redaccion y Exportacion RAG
+- **Fecha de Resolución:** `2026-11-29`
+- **Prioridad:** P1
+- **Tipo:** Feature (MINOR)
+- **Alcance (Scope):** domain-only
+- **Versión Objetivo:** `v1.2.0`
+- **Flujos UX (`UF-*`):** `N/A`
+- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md`
+- **Referencias Técnicas:** `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md`
+#### Fronteras y Artefactos:
+- **Módulos Afectados:** `mcp`, `export`, `cli`
+- **Artefactos a Modificar / Crear:**
+  - `packages/mcp/src/redaction.ts` [NEW]
+  - `packages/mcp/src/rag-exporter.ts` [NEW]
+  - `packages/mcp/src/index.ts` [NEW]
+  - `apps/cli/src/commands/export.ts` [MODIFY]
+  - `apps/cli/src/index.ts` [MODIFY]
+  - `tests/mcp-redaction.spec.ts` [NEW]
+- **Restricciones:** Omitir o enmascarar todo elemento o atributo `restricted` antes de serializar salidas `llm-md` / `llm-json`.
+#### Criterios de Aceptación:
+- [x] Pruebas automatizadas confirman cero fugas de campos `restricted` en exportaciones RAG.
+
+
+### [REQ-DESK-EXPORT-001] Motor de Exportacion Headless (SVG, PNG y Mermaid C4)
+- **Fecha de Resolución:** `2026-11-29`
+- **Prioridad:** P1
+- **Tipo:** Feature (MINOR)
+- **Alcance (Scope):** domain-only
+- **Versión Objetivo:** `v1.2.0`
+- **Flujos UX (`UF-*`):** `N/A`
+- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md`
+- **Referencias Técnicas:** `docs/technical/modular-architecture.md`, `docs/technical/tech-stack.md`
+#### Fronteras y Artefactos:
+- **Módulos Afectados:** `export`, `cli`
+- **Artefactos a Modificar / Crear:**
+  - `packages/export/src/view-filter.ts` [NEW]
+  - `packages/export/src/svg-exporter.ts` [NEW]
+  - `packages/export/src/mermaid-exporter.ts` [NEW]
+  - `packages/export/src/png-exporter.ts` [NEW]
+  - `packages/export/src/index.ts` [NEW]
+  - `apps/cli/src/commands/export.ts` [NEW]
+  - `apps/cli/src/index.ts` [MODIFY]
+  - `tests/export-headless.spec.ts` [NEW]
+- **Restricciones:** Sin dependencia de servidor grafico X11/Wayland para `svg` y `mermaid`; validacion anti Path Traversal en `outputDir`.
+#### Criterios de Aceptación:
+- [x] `c4atlas export --format svg,mermaid,png` genera artefactos validos y deterministas.
