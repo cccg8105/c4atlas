@@ -1,0 +1,19 @@
+{
+  "name": "@c4atlas/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "c4atlas": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@c4atlas/core": "workspace:*",
+    "@c4atlas/index": "workspace:*",
+    "commander": "^13.1.0"
+  }
+}

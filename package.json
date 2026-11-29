@@ -1,7 +1,8 @@
 {
   "name": "c4atlas",
-  "version": "0.1.0",
-  "description": "",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Local-first C4 model architecture modeling, interactive visualization, and AI knowledge base tool",
   "homepage": "https://github.com/cccg8105/c4atlas#readme",
   "bugs": {
     "url": "https://github.com/cccg8105/c4atlas/issues"
@@ -12,12 +13,16 @@
   },
   "license": "MIT",
   "author": "César Cárdenas",
-  "type": "commonjs",
-  "main": "index.js",
+  "packageManager": "pnpm@9.4.0",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm -r build"
   },
   "devDependencies": {
-    "electron": "^45.5.0"
+    "@types/node": "^22.10.0",
+    "electron": "^45.5.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
   }
 }

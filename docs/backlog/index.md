@@ -11,8 +11,8 @@
 
 ## Estado Operativo del Proyecto
 
-- **Version Actual:** `v1.0.0`
-- **Milestone Activo:** `v1.1.0`
+- **Version Actual:** `v1.1.0`
+- **Milestone Activo:** `v1.2.0`
 - **Esquema de Versionamiento Activo:** `SemVer 2.0.0` (ver [`versioning-strategy.md`](./versioning-strategy.md))
 
 ---
@@ -28,15 +28,11 @@
 
 ---
 
-## Resumen del Milestone Activo (`v1.1.0`)
+## Resumen del Milestone Activo (`v1.2.0`)
 
 <!-- SYNC:BACKLOG_TABLE:START -->
 | ID Requerimiento | Titulo | Impacto | Prioridad | Estado | Ref. Funcional | Ref. Tecnica |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`REQ-DESK-CORE-001`](pending.md#req-desk-core-001-inicializacion-de-monorepo-y-esquema-c4-base) | Inicializacion de Monorepo y Esquema C4 Base | `MINOR` | `P1` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-01-edicion-hibrida.md`, `docs/functional/use-cases/UC-CORE-01-modelo-c4-y-validacion.md` | `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md`, `docs/technical/local-persistence.md` |
-| [`REQ-DESK-CORE-002`](pending.md#req-desk-core-002-validacion-de-integridad-c4-y-vistas-dinamicas) | Validacion de Integridad C4 y Vistas Dinamicas | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-CORE-01-modelo-c4-y-validacion.md`, `docs/functional/use-cases/UC-CORE-02-vistas-dinamicas.md` | `docs/technical/modular-architecture.md`, `docs/technical/local-persistence.md` |
-| [`REQ-DESK-INDEX-001`](pending.md#req-desk-index-001-indexacion-embebida-en-ladybugdb-y-consultas-cypher) | Indexacion Embebida en LadybugDB y Consultas Cypher | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-INDEX-01-indexacion-ladybugdb.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/tech-stack.md`, `docs/technical/local-persistence.md` |
-| [`REQ-DESK-CLI-001`](pending.md#req-desk-cli-001-cli-base-para-validacion-en-terminal-y-cicd) | CLI Base para Validacion en Terminal y CI/CD | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-CORE-01-modelo-c4-y-validacion.md`, `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md` | `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md` |
 | [`REQ-DESK-EXPORT-001`](pending.md#req-desk-export-001-motor-de-exportacion-headless-svg-png-y-mermaid-c4) | Motor de Exportacion Headless (SVG, PNG y Mermaid C4) | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md` | `docs/technical/modular-architecture.md`, `docs/technical/tech-stack.md` |
 | [`REQ-DESK-MCP-001`](pending.md#req-desk-mcp-001-politicas-de-privacidad-redaccion-y-exportacion-rag) | Politicas de Privacidad, Redaccion y Exportacion RAG | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md` | `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md` |
 | [`REQ-DESK-MCP-002`](pending.md#req-desk-mcp-002-servidor-mcp-local-de-solo-lectura-sobre-ladybugdb) | Servidor MCP Local de Solo Lectura sobre LadybugDB | `MINOR` | `P1` | Pendiente | `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/tech-stack.md`, `docs/technical/modular-architecture.md` |
