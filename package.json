@@ -1,0 +1,23 @@
+{
+  "name": "c4atlas",
+  "version": "0.1.0",
+  "description": "",
+  "homepage": "https://github.com/cccg8105/c4atlas#readme",
+  "bugs": {
+    "url": "https://github.com/cccg8105/c4atlas/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cccg8105/c4atlas.git"
+  },
+  "license": "MIT",
+  "author": "César Cárdenas",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}

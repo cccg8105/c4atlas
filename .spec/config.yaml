@@ -1,0 +1,54 @@
+# ==============================================================================
+# desktop-spec v0.1.0 - Configuracion del Proyecto (Monolito Modular Nativo)
+# ==============================================================================
+
+framework: desktop-spec
+version: "0.1.0"
+project_name: "c4atlas"
+
+# Perfil de ecosistema desktop nativo detectado o seleccionado en init
+ecosystem:
+  name: "electron" # wpf | winui3 | avalonia | maui-desktop | pyside6 | pyqt6 | flet | compose-desktop | javafx | rust-native | qt-cpp | tauri | electron | wails | flutter-desktop | swift-macos
+  family: "hybrid-web" # dotnet | python | jvm | rust-cpp | hybrid-web | flutter | apple
+  ui_toolkit: "Chromium (React / TypeScript)"
+  language: "TypeScript / Node.js"
+  embedded_db: "SQLite (better-sqlite3 WAL)"
+  unit_test_runner: "Vitest / Jest"
+  ui_test_runner: "Playwright (Electron)"
+  manifest_file: "package.json"
+  src_dir: "src"
+  ui_dir: "src/renderer"
+  modules_dir: "src/main"
+  test_pattern: "tests/{slug}.spec.ts"
+
+# Estrategia de versionamiento del proyecto consumidor: semver | calver | sequential
+versioning_scheme: "semver"
+current_version: "1.0.0"
+current_milestone: "v1.1.0"
+
+# Archivo manifiesto del codigo donde se sincroniza la version de la app
+version_file:
+  path: "package.json"
+  format: "json" # xml | toml | gradle | cfg | cmake | plain | json | yaml | regex
+  field: "version"
+
+# Modulos de dominio del monolito modular
+modules:
+  - core
+  - index
+  - export
+  - mcp
+  - desktop
+  - cli
+
+harnesses:
+  - antigravity
+
+# Rutas estandar del framework
+paths:
+  user_flows_docs: "docs/functional/user-flows"
+  use_cases_docs: "docs/functional/use-cases"
+  design_docs: "docs/design"
+  technical_docs: "docs/technical"
+  backlog: "docs/backlog"
+  templates: ".spec/templates"
