@@ -46,8 +46,8 @@
   - `tests/core-schema.spec.ts` [NEW]
 - **Restricciones:** Respetar aislamiento estricto de fachadas entre modulos `MOD-*` y serializacion determinista JSON/YAML.
 #### Criterios de Aceptación:
-- [ ] Esquema Zod C4 validado con pruebas unitarias en Vitest para elementos, relaciones y niveles de sensibilidad.
-- [ ] `dspec check` y `dspec check --security` finalizan sin errores.
+- [x] Esquema Zod C4 validado con pruebas unitarias en Vitest para elementos, relaciones y niveles de sensibilidad.
+- [x] `dspec check` y `dspec check --security` finalizan sin errores.
 
 ### [REQ-DESK-CORE-002] Validacion de Integridad C4 y Vistas Dinamicas
 - **Prioridad:** P1
@@ -66,8 +66,8 @@
   - `tests/core-validator.spec.ts` [NEW]
 - **Restricciones:** Sin dependencias a Electron/React; escritura atomica (temp + rename) y orden determinista de claves.
 #### Criterios de Aceptación:
-- [ ] Detecta relaciones hacia IDs inexistentes y jerarquias C4 invalidas (`[BR-01]`).
-- [ ] Resuelve vistas dinamicas ordenadas (`UC-CORE-002`) y pasa pruebas unitarias en Vitest.
+- [x] Detecta relaciones hacia IDs inexistentes y jerarquias C4 invalidas (`[BR-01]`).
+- [x] Resuelve vistas dinamicas ordenadas (`UC-CORE-002`) y pasa pruebas unitarias en Vitest.
 
 ### [REQ-DESK-INDEX-001] Indexacion Embebida en LadybugDB y Consultas Cypher
 - **Prioridad:** P1
