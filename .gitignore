@@ -159,3 +159,5 @@ vite.config.ts.timestamp-*
 # C4Atlas local LadybugDB index artifacts
 .c4atlas/
 *.lbug
+dist-main/
+dist-renderer/

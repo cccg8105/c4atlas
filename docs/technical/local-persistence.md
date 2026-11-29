@@ -61,20 +61,27 @@ erDiagram
 ---
 
 ## 4. Modelo Hibrido C4Atlas: Fuente de Verdad en Git + Indice LadybugDB
-- **Fuente de Verdad (`JSON` / `YAML`):** Los modelos C4 se almacenan como archivos de texto deterministas dentro del repositorio Git del usuario para garantizar `git diff` limpios y revisiones en Pull Requests.
-- **Indice Derivado (`LadybugDB`):** Al abrir un repositorio o guardar cambios (`UC-INDEX-01`), `@ladybugdb/core` indexa nodos, aristas y vectores en memoria o bajo `.c4atlas/index/` (excluido en `.gitignore`). El indice es 100% reconstruible de forma determinista desde los archivos `JSON`/`YAML`.
+- **Fuente de Verdad (`YAML` / `JSON`):** Los modelos C4 se almacenan como archivos de texto deterministas (`c4atlas.yaml` por defecto, o `c4atlas.json`) dentro del repositorio Git del usuario para garantizar `git diff` limpios y revisiones en Pull Requests.
+- **Indice Derivado (`LadybugDB`):** Al abrir un repositorio o guardar cambios (`UC-INDEX-001`), `@ladybugdb/core` indexa nodos y aristas en memoria (`:memory:`) o bajo `.c4atlas/index.lbug` (excluido en `.gitignore`). Ante corrupcion del archivo derivado, `syncProjectIndex` lo elimina y reconstruye de forma determinista desde los archivos `YAML`/`JSON`.
+
+### Esquema de Grafo Embebido en LadybugDB (`packages/index/src/ladybug-sync.ts`)
+- **Tabla de Nodos `C4Element`:** `id` (PK), `type`, `name`, `description`, `technology`, `ownerTeam`, `tags` (`STRING[]`), `sensitivity`, `external` (`BOOLEAN`).
+- **Tabla de Nodos `IndexMeta`:** `key` (PK), `value` (almacena `model_checksum` SHA-256 para sincronizacion idempotente).
+- **Tabla de Aristas `RELATES_TO` (`C4Element -> C4Element`):** `id`, `description`, `protocol`, `technology`, `sensitivity`.
+- **Tabla de Aristas `CONTAINS` (`C4Element -> C4Element`):** Jerarquia `parentId` entre niveles C4.
 
 ---
 
-## 4. Formatos de Archivos de Proyecto (`project_file_formats`)
+## 5. Formatos de Archivos de Proyecto (`project_file_formats`)
 
 | Extension | Formato | Campo de Version | Escritura Atomica (`atomic_write`) | Descripcion |
 | :--- | :--- | :--- | :--- | :--- |
-| `N/A` | Pendiente de definir | `schema_version` | `true` | Si el producto exporta/abre archivos propios, usar escritura atómica (archivo temporal + `fsync` + reemplazo). |
+| `.yaml` / `.yml` | YAML determinista (`c4atlas.yaml`, por defecto) | `schemaVersion` (`1.0.0`) | `true` (`temp + rename`) | Fuente de verdad principal legible en Git; claves y colecciones ordenadas deterministamente por `id`. |
+| `.json` | JSON determinista (`c4atlas.json`) | `schemaVersion` (`1.0.0`) | `true` (`temp + rename`) | Formato alternativo compatible con pipelines y validacion Zod estricta. |
 
 ---
 
-## 5. Estrategia de Migraciones On-Startup (`migration_strategy`)
+## 6. Estrategia de Migraciones On-Startup (`migration_strategy`)
 
 - **Herramienta de Migracion (`tool`):** Migrador nativo del ecosistema para `SQLite (better-sqlite3 WAL)` (ej. EF Core Migrations, Alembic, Flyway/SQLDelight, `sqlx::migrate` o runner SQL transaccional versionado).
 - **Disparador (`run_trigger`):** Ejecución síncrona controlada durante la fase de arranque (`AppStartup`) antes de habilitar escrituras en los módulos de dominio.
@@ -88,6 +95,7 @@ erDiagram
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Documentados los formatos `c4atlas.yaml`/`c4atlas.json`, esquema de grafos LadybugDB (`C4Element`, `IndexMeta`, `RELATES_TO`, `CONTAINS`) y correccion de numeracion. |
 | `v1.0.0` | 2026-11-28 | `INIT` | Configuración base de `SQLite (better-sqlite3 WAL)`, rutas por SO y migraciones *on-startup* con respaldo. |
 
 > *Nota: Esta tabla mantiene una ventana deslizante de los últimos 3 cambios. Para el historial completo, consultar [`docs/backlog/changelog.md`](../backlog/changelog.md).*

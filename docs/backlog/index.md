@@ -11,8 +11,8 @@
 
 ## Estado Operativo del Proyecto
 
-- **Version Actual:** `v1.2.0`
-- **Milestone Activo:** `v1.3.0`
+- **Version Actual:** `v1.3.0`
+- **Milestone Activo:** `v1.4.0`
 - **Esquema de Versionamiento Activo:** `SemVer 2.0.0` (ver [`versioning-strategy.md`](./versioning-strategy.md))
 
 ---
@@ -28,14 +28,11 @@
 
 ---
 
-## Resumen del Milestone Activo (`v1.3.0`)
+## Resumen del Milestone Activo (`v1.4.0`)
 
 <!-- SYNC:BACKLOG_TABLE:START -->
 | ID Requerimiento | Titulo | Impacto | Prioridad | Estado | Ref. Funcional | Ref. Tecnica |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`REQ-DESK-DESKTOP-001`](pending.md#req-desk-desktop-001-shell-electron-ipc-seguro-y-sistema-de-temas-c4) | Shell Electron, IPC Seguro y Sistema de Temas C4 | `MINOR` | `P1` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-01-edicion-hibrida.md` | `docs/technical/windowing-and-os-contracts.md`, `docs/design/tokens-and-themes.md` |
-| [`REQ-DESK-DESKTOP-002`](pending.md#req-desk-desktop-002-visor-interactivo-c4-react-flow-elkjs-drill-down-y-filtros) | Visor Interactivo C4 (React Flow + ELK.js, Drill-down y Filtros) | `MINOR` | `P1` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-02-exploracion-interactiva.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/tech-stack.md`, `docs/design/tokens-and-themes.md` |
-| [`REQ-DESK-DESKTOP-003`](pending.md#req-desk-desktop-003-reproductor-de-flujos-dinamicos-y-analisis-visual-de-impacto) | Reproductor de Flujos Dinamicos y Analisis Visual de Impacto | `MINOR` | `P2` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-02-exploracion-interactiva.md`, `docs/functional/use-cases/UC-CORE-02-vistas-dinamicas.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md` | `docs/technical/modular-architecture.md` |
 | [`REQ-DESK-DESKTOP-004`](pending.md#req-desk-desktop-004-edicion-hibrida-bidireccional-lienzo-panel-monaco-jsonyaml) | Edicion Hibrida Bidireccional (Lienzo + Panel Monaco JSON/YAML) | `MINOR` | `P1` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-01-edicion-hibrida.md`, `docs/functional/use-cases/UC-CORE-01-modelo-c4-y-validacion.md`, `docs/functional/use-cases/UC-INDEX-01-indexacion-ladybugdb.md` | `docs/technical/windowing-and-os-contracts.md`, `docs/technical/local-persistence.md` |
 | [`REQ-DESK-DESKTOP-005`](pending.md#req-desk-desktop-005-dialogo-ui-de-exportacion-privacidad-y-control-mcp) | Dialogo UI de Exportacion, Privacidad y Control MCP | `MINOR` | `P2` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-03-exportacion-y-privacidad-ui.md`, `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md`, `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md` | `docs/technical/windowing-and-os-contracts.md` |
 | [`REQ-DESK-EXPORT-002`](pending.md#req-desk-export-002-compilador-a-sitio-web-estatico-interactivo-pages) | Compilador a Sitio Web Estatico Interactivo (Pages) | `MINOR` | `P2` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-03-exportacion-y-privacidad-ui.md`, `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md` | `docs/technical/tech-stack.md` |

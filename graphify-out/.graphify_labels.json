@@ -1,8 +1,5 @@
 {
   "0": "CLI Export Command",
-  "1": "CLI Validate & Persistence",
-  "3": "Backlog Requirements & Specs",
-  "4": "LadybugDB Cypher Queries",
   "5": "Root Package Configuration",
   "6": "CLI Package Manifest",
   "7": "Core Package Manifest",
