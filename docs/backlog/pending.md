@@ -27,85 +27,11 @@
 
 ---
 
-## Milestone v1.3.0
+## Milestone v1.4.0
 
 ## Milestone v1.2.0
 
 ## Milestone v1.3.0
-
-### [REQ-DESK-DESKTOP-001] Shell Electron, IPC Seguro y Sistema de Temas C4
-- **Prioridad:** P1
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** ui-only
-- **Versión Objetivo:** `v1.3.0`
-- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-01-edicion-hibrida.md`
-- **Casos de Uso (`UC-*`):** `N/A`
-- **Referencias Técnicas:** `docs/technical/windowing-and-os-contracts.md`, `docs/design/tokens-and-themes.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `desktop`
-- **Artefactos a Modificar / Crear:**
-  - `apps/desktop/vite.config.ts` [NEW]
-  - `apps/desktop/src/shared/ipc.ts` [NEW]
-  - `apps/desktop/src/main/repo-service.ts` [NEW]
-  - `apps/desktop/src/main/index.ts` [NEW]
-  - `apps/desktop/src/preload/index.ts` [NEW]
-  - `apps/desktop/src/renderer/theme/tokens.css` [NEW]
-  - `apps/desktop/src/renderer/App.tsx` [NEW]
-  - `apps/desktop/src/renderer/main.tsx` [NEW]
-  - `apps/desktop/src/renderer/index.html` [NEW]
-  - `tests/desktop-shell.spec.tsx` [NEW]
-- **Restricciones:** `contextIsolation: true`, `nodeIntegration: false`, Single-Instance Lock activo y cero colores hexadecimales hardcodeados en UI.
-#### Criterios de Aceptación:
-- [x] Ventana `WIN-MAIN-001` abre repositorios locales via dialogo nativo y soporta temas `light`, `dark` y `high-contrast`.
-
-### [REQ-DESK-DESKTOP-002] Visor Interactivo C4 (React Flow + ELK.js, Drill-down y Filtros)
-- **Prioridad:** P1
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** full-module
-- **Versión Objetivo:** `v1.3.0`
-- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-02-exploracion-interactiva.md`
-- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md`
-- **Referencias Técnicas:** `docs/technical/tech-stack.md`, `docs/design/tokens-and-themes.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `desktop`, `index`
-- **Artefactos a Modificar / Crear:**
-  - `apps/desktop/src/renderer/layout/elk-layout.ts` [NEW]
-  - `apps/desktop/src/renderer/components/C4Canvas.tsx` [NEW]
-  - `apps/desktop/src/renderer/components/BreadcrumbNav.tsx` [NEW]
-  - `apps/desktop/src/renderer/components/FilterBar.tsx` [NEW]
-  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
-  - `apps/desktop/src/renderer/main.tsx` [MODIFY]
-  - `apps/desktop/src/renderer/theme/tokens.css` [MODIFY]
-  - `docs/technical/windowing-and-os-contracts.md` [MODIFY]
-  - `tests/desktop-viewer.spec.tsx` [NEW]
-- **Restricciones:** Calculo de layout ELK.js y consultas fuera del hilo UI bloqueante (`NoMainThreadBlock`).
-#### Criterios de Aceptación:
-- [x] Permite navegar Contexto -> Contenedor -> Componente con doble clic y filtrar por etiqueta/tecnologia/equipo.
-
-### [REQ-DESK-DESKTOP-003] Reproductor de Flujos Dinamicos y Analisis Visual de Impacto
-- **Prioridad:** P2
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** full-module
-- **Versión Objetivo:** `v1.3.0`
-- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-02-exploracion-interactiva.md`
-- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-CORE-02-vistas-dinamicas.md`, `docs/functional/use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md`
-- **Referencias Técnicas:** `docs/technical/modular-architecture.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `desktop`, `core`, `index`
-- **Artefactos a Modificar / Crear:**
-  - `apps/desktop/src/renderer/components/DynamicFlowPlayer.tsx` [NEW]
-  - `apps/desktop/src/renderer/components/ImpactOverlay.tsx` [NEW]
-  - `apps/desktop/src/renderer/layout/elk-layout.ts` [MODIFY]
-  - `apps/desktop/src/renderer/components/C4Canvas.tsx` [MODIFY]
-  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
-  - `apps/desktop/src/renderer/theme/tokens.css` [MODIFY]
-  - `docs/technical/windowing-and-os-contracts.md` [MODIFY]
-  - `tests/desktop-flows-impact.spec.tsx` [NEW]
-- **Restricciones:** Atajos de teclado accesibles (flechas y `Escape`).
-#### Criterios de Aceptación:
-- [x] Reproduce pasos numerados secuencialmente y resalta dependencias entrantes/salientes sobre el grafo.
-
----
 
 ## Milestone v1.4.0
 
