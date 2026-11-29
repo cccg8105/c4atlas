@@ -5,7 +5,8 @@
     "baseUrl": ".",
     "paths": {
       "@c4atlas/core": ["packages/core/src/index.ts"],
-      "@c4atlas/index": ["packages/index/src/index.ts"]
+      "@c4atlas/index": ["packages/index/src/index.ts"],
+      "@c4atlas/export": ["packages/export/src/index.ts"]
     }
   },
   "include": ["packages/*/src/**/*.ts", "apps/*/src/**/*.ts", "tests/**/*.ts"]

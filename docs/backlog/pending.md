@@ -42,14 +42,17 @@
 #### Fronteras y Artefactos:
 - **Módulos Afectados:** `export`, `cli`
 - **Artefactos a Modificar / Crear:**
+  - `packages/export/src/view-filter.ts` [NEW]
   - `packages/export/src/svg-exporter.ts` [NEW]
   - `packages/export/src/mermaid-exporter.ts` [NEW]
   - `packages/export/src/png-exporter.ts` [NEW]
+  - `packages/export/src/index.ts` [NEW]
   - `apps/cli/src/commands/export.ts` [NEW]
+  - `apps/cli/src/index.ts` [MODIFY]
   - `tests/export-headless.spec.ts` [NEW]
 - **Restricciones:** Sin dependencia de servidor grafico X11/Wayland para `svg` y `mermaid`; validacion anti Path Traversal en `outputDir`.
 #### Criterios de Aceptación:
-- [ ] `c4atlas export --format svg,mermaid,png` genera artefactos validos y deterministas.
+- [x] `c4atlas export --format svg,mermaid,png` genera artefactos validos y deterministas.
 
 ### [REQ-DESK-MCP-001] Politicas de Privacidad, Redaccion y Exportacion RAG
 - **Prioridad:** P1
