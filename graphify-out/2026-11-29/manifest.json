@@ -354,15 +354,15 @@
     "semantic_hash": ""
   },
   "docs/backlog/index.md": {
-    "mtime": 1795988298.886867,
-    "seen": 1795989266.2842507,
-    "ast_hash": "23ef974ba0f420b7e4e0a48a403c0bf5",
+    "mtime": 1795990928.4836411,
+    "seen": 1795990979.087335,
+    "ast_hash": "19c468e64ef6617558fcf413c9363cba",
     "semantic_hash": ""
   },
   "docs/backlog/pending.md": {
-    "mtime": 1795989090.144312,
-    "seen": 1795989266.2842534,
-    "ast_hash": "5cab7a50144daf2775c0f7d5646b8637",
+    "mtime": 1795989302.4386623,
+    "seen": 1795990979.0873384,
+    "ast_hash": "98622d355206a6a6dbd401596dc42431",
     "semantic_hash": ""
   },
   "docs/backlog/versioning-strategy.md": {
@@ -372,8 +372,8 @@
     "semantic_hash": "5b33098fb107f2d8e3b18b8c9f7bdb18"
   },
   "docs/design/index.md": {
-    "mtime": 1795988251.3488224,
-    "seen": 1795989266.2842596,
+    "mtime": 1795990928.5339751,
+    "seen": 1795990979.087345,
     "ast_hash": "9fd64520713429aad6752d824d799b6c",
     "semantic_hash": "9fd64520713429aad6752d824d799b6c"
   },
@@ -384,8 +384,8 @@
     "semantic_hash": "cb679d0eab94b43f5ba9c1a765491f68"
   },
   "docs/functional/index.md": {
-    "mtime": 1795988251.3388798,
-    "seen": 1795989266.2842655,
+    "mtime": 1795990928.5233614,
+    "seen": 1795990979.0873508,
     "ast_hash": "ee1ac7da758b2c82f5b9090904018f03",
     "semantic_hash": "ee1ac7da758b2c82f5b9090904018f03"
   },
@@ -450,16 +450,16 @@
     "semantic_hash": "681924d9aaca85d3e68d0d11e9b074b2"
   },
   "docs/technical/local-persistence.md": {
-    "mtime": 1795915638.57991,
-    "seen": 1795964193.171188,
-    "ast_hash": "b03d47c7892e0683eb2fb2d69929ec4d",
-    "semantic_hash": "b03d47c7892e0683eb2fb2d69929ec4d"
+    "mtime": 1795990881.8093848,
+    "seen": 1795990979.0873852,
+    "ast_hash": "b7bca6e39062c2f66aa60e2b9c7d65f1",
+    "semantic_hash": ""
   },
   "docs/technical/modular-architecture.md": {
-    "mtime": 1795915466.846213,
-    "seen": 1795964193.1711895,
-    "ast_hash": "d7e53da6cbc9f5f40f9e19eb1c741cd8",
-    "semantic_hash": "d7e53da6cbc9f5f40f9e19eb1c741cd8"
+    "mtime": 1795990873.9019184,
+    "seen": 1795990979.0873883,
+    "ast_hash": "69ba07546556264fbc3b286f88fdcb15",
+    "semantic_hash": ""
   },
   "docs/technical/packaging-and-release.md": {
     "mtime": 1795915466.850214,
@@ -468,16 +468,16 @@
     "semantic_hash": "36bf3f7fbf9c4f58635668b33825f8bb"
   },
   "docs/technical/tech-stack.md": {
-    "mtime": 1795915637.4530714,
-    "seen": 1795964193.1711922,
-    "ast_hash": "12835de5b29d7126e76fce7095295353",
-    "semantic_hash": "12835de5b29d7126e76fce7095295353"
+    "mtime": 1795990884.8487444,
+    "seen": 1795990979.087394,
+    "ast_hash": "aee0c597be11ab60d64def89c04ef964",
+    "semantic_hash": ""
   },
   "docs/technical/windowing-and-os-contracts.md": {
-    "mtime": 1795915466.8611317,
-    "seen": 1795964193.1711934,
-    "ast_hash": "8734665467dc27bea11466bcf475e0bb",
-    "semantic_hash": "8734665467dc27bea11466bcf475e0bb"
+    "mtime": 1795990878.454678,
+    "seen": 1795990979.0873969,
+    "ast_hash": "c994bd3e7e0c1ee814ef7c2fcc2268a0",
+    "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
     "mtime": 1795962194.930324,
@@ -675,6 +675,12 @@
     "mtime": 1795988845.6376157,
     "seen": 1795989266.2842414,
     "ast_hash": "d398e2e664f50468e36bc90098910dfe",
+    "semantic_hash": ""
+  },
+  ".gemini/rules/c4atlas-workflow.md": {
+    "mtime": 1795990871.1639428,
+    "seen": 1795990979.0872428,
+    "ast_hash": "e31116fb443ff4ee0a2062e0f16ba655",
     "semantic_hash": ""
   }
 }

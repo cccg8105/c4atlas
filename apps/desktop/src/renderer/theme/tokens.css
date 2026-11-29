@@ -234,3 +234,149 @@ body,
   border-bottom: 1px solid var(--danger);
   font-size: 12px;
 }
+
+.c4-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.c4-breadcrumb-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.c4-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.c4-breadcrumb-item:hover {
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+
+.c4-filterbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.c4-search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-height);
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-muted);
+}
+
+.c4-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 12px;
+  width: 140px;
+}
+
+.c4-node {
+  width: 220px;
+  min-height: 92px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--c4-node-text);
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.c4-node-person {
+  background-color: var(--c4-person);
+}
+
+.c4-node-softwaresystem {
+  background-color: var(--c4-system);
+}
+
+.c4-node-container {
+  background-color: var(--c4-container);
+}
+
+.c4-node-component {
+  background-color: var(--c4-component);
+  color: var(--c4-component-text);
+}
+
+.c4-node-deploymentnode {
+  background-color: var(--surface-elevated);
+  color: var(--text-main);
+}
+
+.c4-node-external {
+  background-color: var(--c4-external);
+}
+
+.c4-node-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.c4-node-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.c4-node-meta {
+  font-size: 11px;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+
+.c4-node-desc {
+  font-size: 11px;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c4-node-drill-hint {
+  margin-top: 6px;
+  font-size: 10px;
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.c4-explorer-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: var(--row-height);
+}
+
+.c4-explorer-btn:hover {
+  background-color: var(--surface-elevated);
+}

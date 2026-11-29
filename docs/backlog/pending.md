@@ -69,13 +69,18 @@
 #### Fronteras y Artefactos:
 - **Módulos Afectados:** `desktop`, `index`
 - **Artefactos a Modificar / Crear:**
+  - `apps/desktop/src/renderer/layout/elk-layout.ts` [NEW]
   - `apps/desktop/src/renderer/components/C4Canvas.tsx` [NEW]
   - `apps/desktop/src/renderer/components/BreadcrumbNav.tsx` [NEW]
   - `apps/desktop/src/renderer/components/FilterBar.tsx` [NEW]
-  - `tests/desktop-viewer.spec.ts` [NEW]
+  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
+  - `apps/desktop/src/renderer/main.tsx` [MODIFY]
+  - `apps/desktop/src/renderer/theme/tokens.css` [MODIFY]
+  - `docs/technical/windowing-and-os-contracts.md` [MODIFY]
+  - `tests/desktop-viewer.spec.tsx` [NEW]
 - **Restricciones:** Calculo de layout ELK.js y consultas fuera del hilo UI bloqueante (`NoMainThreadBlock`).
 #### Criterios de Aceptación:
-- [ ] Permite navegar Contexto -> Contenedor -> Componente con doble clic y filtrar por etiqueta/tecnologia/equipo.
+- [x] Permite navegar Contexto -> Contenedor -> Componente con doble clic y filtrar por etiqueta/tecnologia/equipo.
 
 ### [REQ-DESK-DESKTOP-003] Reproductor de Flujos Dinamicos y Analisis Visual de Impacto
 - **Prioridad:** P2

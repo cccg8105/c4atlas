@@ -1,17 +1,17 @@
 # Graph Report - c4atlas  (2026-11-29)
 
 ## Corpus Check
-- 108 files · ~48,502 words
+- 109 files · ~49,192 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: .map 8, (none) 5, .css 1)
 
 ## Summary
-- 1032 nodes · 2717 edges · 56 communities (41 shown, 15 thin omitted)
+- 1036 nodes · 2720 edges · 57 communities (42 shown, 15 thin omitted)
 - Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 261 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dee232d5`
+- Built from commit: `cc949ee4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - CLI Export Command
 - persistence.ts
 - u
-- UC-INDEX-001: LadybugDB Synchronization & Indexing
+- UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation
 - index/src/index.ts
 - Root Package Configuration
 - CLI Package Manifest
@@ -49,25 +49,26 @@
 - mcp/tsconfig.json
 - yh
 - index-sMetyHUh.js
-- Vl
-- es
+- ds
+- r
 - desktop/package.json
 - r
 - core/src/index.ts
-- jd
+- Vl
 - server.ts
-- S
+- wi
 - Ol
-- _t
+- l
 - compilerOptions
-- UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation
-- C4Atlas
+- export.ts
+- persistence.ts
 - ts
 - tsconfig.main.json
-- desktop-spec Skill Orchestrator
-- Semantic Design Tokens & Multi-Theme System (light, dark, system, high-contrast)
-- Technical Index & Standalone Modular Monolith Principles
-- Audit Proposals Registry (c4atlas)
+- Fl
+- p0
+- jy
+- bs
+- Reglas Operativas del Proyecto — C4Atlas
 
 ## God Nodes (most connected - your core abstractions)
 1. `yh()` - 393 edges
@@ -88,10 +89,10 @@
   .spec/config.yaml → README.md
 - `Module: mcp` --semantically_similar_to--> `MCP Read-Only Server with Sensitivity Redaction`  [INFERRED] [semantically similar]
   .spec/config.yaml → README.md
+- `LoadedRepositoryDTO` --references--> `C4Model`  [EXTRACTED]
+  apps/desktop/dist-main/shared/ipc.d.ts → packages/core/src/schema.ts
 - `createMcpSampleModel()` --calls--> `parseC4ModelSchema()`  [EXTRACTED]
   tests/mcp-server.spec.ts → packages/core/src/schema.ts
-- `runExportCommand()` --calls--> `loadC4Model()`  [EXTRACTED]
-  apps/cli/src/commands/export.ts → packages/core/src/persistence.ts
 
 ## Import Cycles
 - None detected.
@@ -104,27 +105,27 @@
 - **v1.2.0 Milestone Requirements (Export & MCP)** — docs_backlog_pending_req_desk_export_001, docs_backlog_pending_req_desk_mcp_001, docs_backlog_pending_req_desk_mcp_002 [EXTRACTED 1.00]
 - **desktop-spec Spec-Driven Governance Loop** — gemini_rules_desktop_spec_two_speed_gatekeeper, gemini_skills_desktop_spec_skill_orchestrator, gemini_skills_desktop_testing_verification_pyramid, github_workflows_desktop_spec_check_ci_workflow, spec_templates_functional_boundary_guidelines_uf_uc_boundary [INFERRED 0.95]
 
-## Communities (56 total, 15 thin omitted)
+## Communities (57 total, 15 thin omitted)
 
 ### Community 0 - "CLI Export Command"
-Cohesion: 0.11
-Nodes (30): defaultIO, ExportCommandOptions, ExportIO, RAG_FORMATS, resolveDefaultModelFile(), runExportCommand(), VISUAL_FORMATS, C4Element (+22 more)
+Cohesion: 0.15
+Nodes (22): C4Element, C4Relation, C4View, ExportResultDTO, exportViews(), ExportViewsOptions, writeAtomicFile(), exportViewToMermaid() (+14 more)
 
 ### Community 1 - "persistence.ts"
-Cohesion: 0.12
-Nodes (25): defaultIO, resolveDefaultModelFile(), runValidateCommand(), ValidateCommandOptions, ValidateIO, computeModelChecksum(), coreEventBus, detectFormat() (+17 more)
+Cohesion: 0.16
+Nodes (18): defaultIO, resolveDefaultModelFile(), runValidateCommand(), ValidateCommandOptions, ValidateIO, loadAndIndexRepository(), resolveDefaultModelFile(), loadC4Model() (+10 more)
 
 ### Community 2 - "u"
 Cohesion: 0.08
-Nodes (78): _1(), a1(), af(), b1(), bc(), cu(), cv(), dn() (+70 more)
+Nodes (84): a1(), av(), b1(), bc(), $c(), cu(), dn(), E1() (+76 more)
 
-### Community 3 - "UC-INDEX-001: LadybugDB Synchronization & Indexing"
-Cohesion: 0.23
-Nodes (12): REQ-DESK-INDEX-001: Embedded LadybugDB Indexing & Cypher Queries, REQ-DESK-DESKTOP-001: Electron Shell, Secure IPC & C4 Theme System, REQ-DESK-DESKTOP-002: Interactive C4 Viewer (React Flow + ELK.js), REQ-DESK-DESKTOP-004: Bidirectional Hybrid Editing (Canvas + Monaco), REQ-DESK-MCP-001: Privacy Policies, Redaction & RAG Export, REQ-DESK-MCP-002: Local Read-Only MCP Server over LadybugDB, UC-INDEX-001: LadybugDB Synchronization & Indexing, UC-INDEX-002: Cypher Graph Queries, Filtering & Impact Analysis (+4 more)
+### Community 3 - "UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation"
+Cohesion: 0.08
+Nodes (31): REQ-DESK-CLI-001: Base CLI for Terminal & CI/CD Validation, REQ-DESK-CORE-001: Monorepo Initialization & Base C4 Schema, REQ-DESK-CORE-002: C4 Integrity Validation & Dynamic Views, REQ-DESK-INDEX-001: Embedded LadybugDB Indexing & Cypher Queries, REQ-DESK-DESKTOP-001: Electron Shell, Secure IPC & C4 Theme System, REQ-DESK-DESKTOP-002: Interactive C4 Viewer (React Flow + ELK.js), REQ-DESK-DESKTOP-003: Dynamic Flow Player & Visual Impact Analysis, REQ-DESK-DESKTOP-004: Bidirectional Hybrid Editing (Canvas + Monaco) (+23 more)
 
 ### Community 4 - "index/src/index.ts"
 Cohesion: 0.06
-Nodes (48): createMainWindow(), __dirname, gotSingleInstanceLock, graphIndex, registerIpcHandlers(), resolveOsTheme(), getMainWindowOptions(), loadAndIndexRepository() (+40 more)
+Nodes (45): createMainWindow(), __dirname, gotSingleInstanceLock, graphIndex, registerIpcHandlers(), resolveOsTheme(), getMainWindowOptions(), api (+37 more)
 
 ### Community 5 - "Root Package Configuration"
 Cohesion: 0.05
@@ -139,16 +140,16 @@ Cohesion: 0.11
 Nodes (18): dependencies, js-yaml, zod, devDependencies, @types/js-yaml, exports, zod, main (+10 more)
 
 ### Community 8 - "Two-Speed Gatekeeper (MAJOR/MINOR vs PATCH Fast-Track)"
-Cohesion: 0.15
-Nodes (10): desktop-release Multi-OS CI/CD & Signing Skill, 4-Level Native Verification Pyramid, desktop-spec Governance Check CI Workflow, Architecture Boundary Test Blueprint, Domain & Persistence Spec-First Test Blueprint, Local Persistence & On-Startup Migrations Blueprint, Modular Architecture Blueprint, Packaging & Multi-OS Release Blueprint (+2 more)
+Cohesion: 0.06
+Nodes (30): Audit Proposals Registry (c4atlas), Desktop Backlog & Versioning Index (v1.1.0 -> v1.2.0), desktop-release Multi-OS CI/CD & Signing Skill, desktop-spec-bootstrap 4-Phase Brownfield Skill, desktop-spec Skill Orchestrator, 4-Level Native Verification Pyramid, desktop-spec Governance Check CI Workflow, C4 Export (SVG, PNG, Mermaid, Static Site, AI/RAG) (+22 more)
 
 ### Community 9 - "Export Package Manifest"
 Cohesion: 0.11
 Nodes (17): dependencies, @c4atlas/core, elkjs, @resvg/resvg-js, exports, @c4atlas/core, elkjs, main (+9 more)
 
 ### Community 10 - "rag-exporter.ts"
-Cohesion: 0.18
-Nodes (23): C4ElementType, DependencyDirection, exportRagFiles(), ExportRagFilesOptions, ExportRagFilesResult, exportToLlmJson(), exportToLlmMarkdown(), LEVEL_ORDER (+15 more)
+Cohesion: 0.19
+Nodes (22): C4ElementType, DependencyDirection, exportRagFiles(), ExportRagFilesOptions, ExportRagFilesResult, exportToLlmJson(), exportToLlmMarkdown(), LEVEL_ORDER (+14 more)
 
 ### Community 11 - "Index Package Manifest"
 Cohesion: 0.12
@@ -187,108 +188,112 @@ Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
 ### Community 33 - "yh"
-Cohesion: 0.05
-Nodes (66): yh(), An(), bn(), bo(), by(), c1(), cd(), _d() (+58 more)
+Cohesion: 0.06
+Nodes (42): yh(), _1(), af(), Am(), An(), B0(), bo(), bv() (+34 more)
 
 ### Community 34 - "index-sMetyHUh.js"
 Cohesion: 0.06
-Nodes (63): A0(), Ah, bh, ch(), B(), Cl(), Ct(), et() (+55 more)
+Nodes (57): A0(), Ah, bh, ch(), B(), Cl(), Ct(), et() (+49 more)
 
-### Community 35 - "Vl"
-Cohesion: 0.06
-Nodes (57): J(), $0(), bi(), bs(), bt(), Co(), df(), ds() (+49 more)
+### Community 35 - "ds"
+Cohesion: 0.16
+Nodes (24): bi(), Co(), df(), ds(), Ei(), eu(), g1(), hs() (+16 more)
 
-### Community 36 - "es"
-Cohesion: 0.11
-Nodes (40): as(), Au(), $c(), cn(), cy(), ea(), es(), Fe() (+32 more)
+### Community 36 - "r"
+Cohesion: 0.05
+Nodes (89): ai(), as(), Au(), ba(), Bd(), bf(), c0(), ci() (+81 more)
 
 ### Community 37 - "desktop/package.json"
 Cohesion: 0.06
 Nodes (35): dependencies, @c4atlas/core, @c4atlas/index, elkjs, lucide-react, react, react-dom, @xyflow/react (+27 more)
 
 ### Community 38 - "r"
-Cohesion: 0.11
-Nodes (35): ay(), ba(), da(), ey(), F0(), fs(), Gd(), Ge() (+27 more)
+Cohesion: 0.19
+Nodes (21): fs(), Gd(), Ge(), hl(), Ho(), jc(), mu(), ns() (+13 more)
 
 ### Community 39 - "core/src/index.ts"
 Cohesion: 0.12
 Nodes (24): DynamicSequenceDTO, FlowStepDTO, InvalidFlowStepError, resolveDynamicView(), ViewNotFoundError, C4ElementSchema, C4ElementTypeSchema, C4ModelSchema (+16 more)
 
-### Community 40 - "jd"
-Cohesion: 0.13
-Nodes (29): Am(), B0(), Bd(), bf(), c0(), ci(), Dt(), fv() (+21 more)
+### Community 40 - "Vl"
+Cohesion: 0.21
+Nodes (21): J(), bt(), dy(), ee(), gy(), Ie(), Jf(), K1() (+13 more)
 
 ### Community 41 - "server.ts"
-Cohesion: 0.13
-Nodes (11): McpCommandOptions, resolveDefaultModelFile(), runMcpCommand(), program, createC4McpServer(), jsonToolResponse(), READ_ONLY_ANNOTATIONS, startC4McpStdioServer() (+3 more)
+Cohesion: 0.19
+Nodes (6): createC4McpServer(), jsonToolResponse(), READ_ONLY_ANNOTATIONS, StartedMcpStdioServer, C4McpToolService, createMcpSampleModel()
 
-### Community 42 - "S"
-Cohesion: 0.10
-Nodes (24): ai(), d0(), Du(), $f(), ga(), gi(), gt(), hy() (+16 more)
+### Community 42 - "wi"
+Cohesion: 0.15
+Nodes (18): bn(), cd(), ed(), ef(), H0(), If(), je(), lc() (+10 more)
 
 ### Community 43 - "Ol"
-Cohesion: 0.12
-Nodes (22): Aa(), av(), bv(), di(), dv(), ev(), Fi(), Fl() (+14 more)
+Cohesion: 0.13
+Nodes (17): Aa(), dv(), _e(), Fi(), gn(), gv(), I0(), _o() (+9 more)
 
-### Community 44 - "_t"
-Cohesion: 0.20
-Nodes (12): ji(), Kd(), Ko(), M0(), om(), Pa(), Qs(), Su() (+4 more)
+### Community 44 - "l"
+Cohesion: 0.29
+Nodes (8): cv(), t(), ll(), M0(), om(), Su(), l(), Zf()
 
 ### Community 45 - "compilerOptions"
 Cohesion: 0.20
 Nodes (9): compilerOptions, jsx, lib, module, moduleResolution, noEmit, extends, include (+1 more)
 
-### Community 46 - "UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation"
-Cohesion: 0.24
-Nodes (10): REQ-DESK-CLI-001: Base CLI for Terminal & CI/CD Validation, REQ-DESK-CORE-002: C4 Integrity Validation & Dynamic Views, REQ-DESK-DESKTOP-003: Dynamic Flow Player & Visual Impact Analysis, REQ-DESK-DESKTOP-005: Export, Privacy & MCP Control UI Dialog, REQ-DESK-EXPORT-001: Headless Export Engine (SVG, PNG, Mermaid C4), REQ-DESK-EXPORT-002: Static Interactive Website Compiler (Pages), UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation, UC-CORE-002: Dynamic Views Resolution on C4 Model (+2 more)
+### Community 46 - "export.ts"
+Cohesion: 0.17
+Nodes (13): defaultIO, ExportCommandOptions, ExportIO, RAG_FORMATS, resolveDefaultModelFile(), runExportCommand(), VISUAL_FORMATS, McpCommandOptions (+5 more)
 
-### Community 47 - "C4Atlas"
-Cohesion: 0.20
-Nodes (10): C4 Export (SVG, PNG, Mermaid, Static Site, AI/RAG), C4Atlas, c4atlas CLI, Hybrid Visual and JSON/YAML Editing, MCP Read-Only Server with Sensitivity Redaction, C4Atlas Project Config (.spec/config.yaml), Electron Hybrid-Web Ecosystem Profile, Module: cli (+2 more)
+### Community 47 - "persistence.ts"
+Cohesion: 0.16
+Nodes (11): computeModelChecksum(), coreEventBus, detectFormat(), LoadedModelResult, ModelFileFormat, ModelSavedEvent, normalizeModelForDeterminism(), SaveModelResult (+3 more)
 
 ### Community 48 - "ts"
-Cohesion: 0.25
-Nodes (9): cs(), Fo(), Ft(), Nc(), ri(), ss(), ts(), ya() (+1 more)
+Cohesion: 0.20
+Nodes (11): cs(), Fo(), Ft(), ga(), gt(), hy(), Kt(), ri() (+3 more)
 
 ### Community 49 - "tsconfig.main.json"
 Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
-### Community 50 - "desktop-spec Skill Orchestrator"
-Cohesion: 0.33
-Nodes (6): desktop-spec Skill Orchestrator, Domain OCL Standard (pre, post, inv, @pre), Use Case (UC-*) Blueprint, User Flow (UF-*) Blueprint, Windowing & OS Contracts Blueprint, FSM Heuristic Decision Matrix
+### Community 50 - "Fl"
+Cohesion: 0.16
+Nodes (14): by(), c1(), di(), Fl(), hi(), N1(), nf(), os() (+6 more)
 
-### Community 51 - "Semantic Design Tokens & Multi-Theme System (light, dark, system, high-contrast)"
-Cohesion: 0.33
-Nodes (6): REQ-DESK-CORE-001: Monorepo Initialization & Base C4 Schema, Native Design System Index, Semantic Design Tokens & Multi-Theme System (light, dark, system, high-contrast), C4Atlas Native Tech Stack (Electron, React, React Flow, ELK.js, Monaco, LadybugDB, MCP SDK), pnpm Monorepo Workspaces (packages/*, apps/*), Design Tokens & Themes Blueprint
+### Community 51 - "p0"
+Cohesion: 0.19
+Nodes (13): $0(), ay(), ey(), F0(), Fe(), Ff(), iy(), kf() (+5 more)
 
-### Community 52 - "Technical Index & Standalone Modular Monolith Principles"
-Cohesion: 0.33
-Nodes (3): REQ-DESK-RELEASE-001: Multi-OS Native Packaging, Signing & Auto-Updater, Technical Index & Standalone Modular Monolith Principles, Multi-OS Packaging, Code Signing & Auto-Updater Policy
+### Community 52 - "jy"
+Cohesion: 0.24
+Nodes (10): da(), Fu(), jy(), ke(), Kl(), Oy(), R0(), Tl() (+2 more)
 
-### Community 53 - "Audit Proposals Registry (c4atlas)"
-Cohesion: 0.40
-Nodes (4): Audit Proposals Registry (c4atlas), Desktop Backlog & Versioning Index (v1.1.0 -> v1.2.0), desktop-spec-bootstrap 4-Phase Brownfield Skill, Audit Proposals ([AUDIT-DESK-*]) Blueprint
+### Community 53 - "bs"
+Cohesion: 0.29
+Nodes (6): bs(), n0(), ny(), o0(), rn(), y1()
+
+### Community 56 - "Reglas Operativas del Proyecto — C4Atlas"
+Cohesion: 0.50
+Nodes (3): 1. Sincronizacion Obligatoria de Documentacion Tecnica en cada `/plan`, 2. Definicion de Hecho (DoD) por Requerimiento (`REQ-DESK-*`), Reglas Operativas del Proyecto — C4Atlas
 
 ## Knowledge Gaps
 - **70 isolated node(s):** `@c4atlas/core`, `@c4atlas/export`, `@c4atlas/index`, `@c4atlas/mcp`, `../../tsconfig.base.json` (+65 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 313 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 316 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `yh()` connect `yh` to `u`, `index-sMetyHUh.js`, `Vl`, `es`, `r`, `jd`, `S`, `Ol`, `_t`, `ts`?**
+- **Why does `yh()` connect `yh` to `u`, `index-sMetyHUh.js`, `r`, `ds`, `r`, `Vl`, `wi`, `Ol`, `l`, `ts`, `Fl`, `p0`, `jy`, `bs`?**
   _High betweenness centrality (0.180) - this node is a cross-community bridge._
 - **Are the 21 inferred relationships involving `yh()` (e.g. with `_1()` and `a0()`) actually correct?**
   _`yh()` has 21 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@c4atlas/core`, `@c4atlas/export`, `@c4atlas/index` to the rest of the system?**
   _70 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `CLI Export Command` be split into smaller, more focused modules?**
-  _Cohesion score 0.10510510510510511 - nodes in this community are weakly interconnected._
+- **Should `u` be split into smaller, more focused modules?**
+  _Cohesion score 0.07787114845938375 - nodes in this community are weakly interconnected._
 - **Why does `vitest` connect `persistence.ts` to `server.ts`, `index/src/index.ts`, `Root Package Configuration`, `core/src/index.ts`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Are the 25 inferred relationships involving `u()` (e.g. with `a1()` and `b1()`) actually correct?**
   _`u()` has 25 INFERRED edges - model-reasoned connections that need verification._
-- **Should `persistence.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12195121951219512 - nodes in this community are weakly interconnected._
+- **Should `UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation` be split into smaller, more focused modules?**
+  _Cohesion score 0.0784313725490196 - nodes in this community are weakly interconnected._
