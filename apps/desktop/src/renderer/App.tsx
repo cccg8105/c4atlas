@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Edge, Node } from "@xyflow/react";
 import { FolderOpen, Moon, PanelLeft, PanelRight, Sun } from "lucide-react";
-import type { C4Element, C4Model } from "@c4atlas/core";
+import type {
+  C4Element,
+  C4Model,
+  DynamicSequenceDTO
+} from "@c4atlas/core";
+import type { DependencyDirection } from "@c4atlas/index";
 import { BreadcrumbNav } from "./components/BreadcrumbNav.js";
 import { C4Canvas } from "./components/C4Canvas.js";
+import { DynamicFlowPlayer } from "./components/DynamicFlowPlayer.js";
 import { FilterBar, type ActiveFilters } from "./components/FilterBar.js";
 import {
+  ImpactBanner,
+  ImpactControls,
+  type ImpactState
+} from "./components/ImpactOverlay.js";
+import {
+  buildDynamicSequence,
   computeC4Layout,
+  selectDynamicViewGraph,
   selectVisibleGraph,
   type C4NodeData,
   type ScopeEntry
@@ -85,6 +98,14 @@ export function App() {
   const [nodes, setNodes] = useState<Node<C4NodeData>[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
 
+  const [activeDynamicViewId, setActiveDynamicViewId] = useState<string>("");
+  const [dynamicSequence, setDynamicSequence] = useState<DynamicSequenceDTO | null>(null);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [isPlayingFlow, setIsPlayingFlow] = useState(false);
+
+  const [activeImpact, setActiveImpact] = useState<ImpactState | null>(null);
+  const [isAnalyzingImpact, setIsAnalyzingImpact] = useState(false);
+
   useEffect(() => {
     if (!window.c4atlasApi) {
       return;
@@ -98,6 +119,11 @@ export function App() {
     Boolean(filters.tag) ||
     Boolean(filters.technology) ||
     Boolean(filters.ownerTeam);
+
+  const dynamicViews = useMemo(() => {
+    if (!repo) return [];
+    return repo.model.views.filter((v) => v.type === "dynamic");
+  }, [repo]);
 
   const filterFacets = useMemo(() => {
     if (!repo) {
@@ -121,11 +147,7 @@ export function App() {
   }, [repo]);
 
   useEffect(() => {
-    if (!repo) {
-      setMatchingIds(null);
-      return;
-    }
-    if (!hasActiveFilters) {
+    if (!repo || !hasActiveFilters) {
       setMatchingIds(null);
       return;
     }
@@ -179,6 +201,26 @@ export function App() {
   }, [repo, filters, hasActiveFilters]);
 
   useEffect(() => {
+    if (!repo || !activeDynamicViewId) {
+      setDynamicSequence(null);
+      setIsPlayingFlow(false);
+      return;
+    }
+
+    const seq = buildDynamicSequence(repo.model, activeDynamicViewId);
+    if (!seq) {
+      setErrorMessage(`La vista dinamica '${activeDynamicViewId}' no existe en el modelo`);
+      setActiveDynamicViewId("");
+      setDynamicSequence(null);
+      return;
+    }
+    setDynamicSequence(seq);
+    setCurrentStepIndex(0);
+    setIsPlayingFlow(false);
+    setActiveImpact(null);
+  }, [repo, activeDynamicViewId]);
+
+  useEffect(() => {
     if (!repo) {
       setNodes([]);
       setEdges([]);
@@ -186,11 +228,9 @@ export function App() {
     }
 
     let cancelled = false;
-    const { elements, relations, childCountById } = selectVisibleGraph(
-      repo.model,
-      scopeStack,
-      matchingIds
-    );
+    const { elements, relations, childCountById } = dynamicSequence
+      ? selectDynamicViewGraph(repo.model, dynamicSequence)
+      : selectVisibleGraph(repo.model, scopeStack, matchingIds);
 
     void computeC4Layout(elements, relations, childCountById).then((computed) => {
       if (!cancelled) {
@@ -202,7 +242,34 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [repo, scopeStack, matchingIds]);
+  }, [repo, scopeStack, matchingIds, dynamicSequence]);
+
+  const highlightData = useMemo(() => {
+    if (dynamicSequence) {
+      const step = dynamicSequence.orderedSteps[currentStepIndex];
+      if (!step) {
+        return { elementIds: null, edgeIds: null, dim: false };
+      }
+      return {
+        elementIds: new Set<string>([step.sourceId, step.targetId]),
+        edgeIds: new Set<string>([`step_${step.order}`]),
+        dim: true
+      };
+    }
+
+    if (activeImpact) {
+      return {
+        elementIds: new Set<string>([
+          activeImpact.targetElementId,
+          ...activeImpact.matchingElementIds
+        ]),
+        edgeIds: new Set<string>(activeImpact.relationIds),
+        dim: true
+      };
+    }
+
+    return { elementIds: null, edgeIds: null, dim: false };
+  }, [dynamicSequence, currentStepIndex, activeImpact]);
 
   const handleOpenRepository = async () => {
     setErrorMessage(null);
@@ -217,14 +284,49 @@ export function App() {
         setScopeStack([]);
         setFilters(EMPTY_FILTERS);
         setSelectedElement(null);
+        setActiveDynamicViewId("");
+        setActiveImpact(null);
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : String(error));
     }
   };
 
+  const handleAnalyzeImpact = useCallback(
+    async (elementId: string, elementName: string, direction: DependencyDirection) => {
+      if (!window.c4atlasApi?.queryDependencies) {
+        setErrorMessage("Consulta de impacto Cypher no disponible sin puente IPC");
+        return;
+      }
+      setIsAnalyzingImpact(true);
+      setErrorMessage(null);
+      try {
+        const res = await window.c4atlasApi.queryDependencies({
+          targetElementId: elementId,
+          direction,
+          maxDepth: 5
+        });
+        setActiveDynamicViewId("");
+        setActiveImpact({
+          targetElementId: elementId,
+          targetName: elementName,
+          direction,
+          matchingElementIds: res.matchingElementIds,
+          relationIds: res.relationIds
+        });
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : String(err));
+      } finally {
+        setIsAnalyzingImpact(false);
+      }
+    },
+    []
+  );
+
   const handleDrillDown = useCallback((element: C4Element) => {
     setFilters(EMPTY_FILTERS);
+    setActiveDynamicViewId("");
+    setActiveImpact(null);
     setSelectedElement(element);
     setScopeStack((prev) => [...prev, { elementId: element.id, label: element.name }]);
   }, []);
@@ -257,6 +359,22 @@ export function App() {
           <span style={{ fontWeight: 600 }}>
             {repo ? repo.model.projectName : "C4Atlas"}
           </span>
+
+          {dynamicViews.length > 0 ? (
+            <select
+              aria-label="Selector de flujo dinamico"
+              className="c4-select"
+              value={activeDynamicViewId}
+              onChange={(e) => setActiveDynamicViewId(e.target.value)}
+            >
+              <option value="">Vista: Estructural</option>
+              {dynamicViews.map((v) => (
+                <option key={v.id} value={v.id}>
+                  Flujo: {v.title}
+                </option>
+              ))}
+            </select>
+          ) : null}
         </div>
 
         <div className="c4-topbar-group">
@@ -368,12 +486,19 @@ export function App() {
         ) : null}
 
         <section className="c4-canvas-host" aria-label="Lienzo C4">
+          {activeImpact ? (
+            <ImpactBanner impact={activeImpact} onClear={() => setActiveImpact(null)} />
+          ) : null}
+
           {repo ? (
             <C4Canvas
               nodes={nodes}
               edges={edges}
               selectedElementId={selectedElement?.id ?? null}
               hasActiveFilters={hasActiveFilters}
+              highlightedElementIds={highlightData.elementIds}
+              highlightedEdgeIds={highlightData.edgeIds}
+              dimUnrelated={highlightData.dim}
               onSelectElement={setSelectedElement}
               onDrillDown={handleDrillDown}
               onClearFilters={handleClearFilters}
@@ -393,6 +518,17 @@ export function App() {
               </button>
             </div>
           )}
+
+          {dynamicSequence ? (
+            <DynamicFlowPlayer
+              sequence={dynamicSequence}
+              currentStepIndex={currentStepIndex}
+              isPlaying={isPlayingFlow}
+              onStepChange={setCurrentStepIndex}
+              onTogglePlay={() => setIsPlayingFlow((v) => !v)}
+              onStop={() => setActiveDynamicViewId("")}
+            />
+          ) : null}
         </section>
 
         {showInspector ? (
@@ -432,6 +568,15 @@ export function App() {
                     <strong>Descripcion:</strong> {selectedElement.description}
                   </div>
                 ) : null}
+
+                <ImpactControls
+                  selectedElementId={selectedElement.id}
+                  selectedElementName={selectedElement.name}
+                  activeImpact={activeImpact}
+                  isLoading={isAnalyzingImpact}
+                  onAnalyze={(id, name, dir) => void handleAnalyzeImpact(id, name, dir)}
+                  onClear={() => setActiveImpact(null)}
+                />
               </div>
             ) : (
               <p style={{ color: "var(--text-muted)", margin: 0 }}>

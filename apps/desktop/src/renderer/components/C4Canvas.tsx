@@ -17,24 +17,43 @@ export interface C4CanvasProps {
   edges: Edge[];
   selectedElementId: string | null;
   hasActiveFilters: boolean;
+  highlightedElementIds?: ReadonlySet<string> | null;
+  highlightedEdgeIds?: ReadonlySet<string> | null;
+  dimUnrelated?: boolean;
   onSelectElement: (element: C4Element | null) => void;
   onDrillDown: (element: C4Element) => void;
   onClearFilters: () => void;
 }
 
-function getNodeClassName(element: C4Element, isSelected: boolean): string {
+interface ExtendedC4NodeData extends C4NodeData {
+  isHighlighted?: boolean;
+  isDimmed?: boolean;
+}
+
+function getNodeClassName(
+  element: C4Element,
+  isSelected: boolean,
+  isHighlighted?: boolean,
+  isDimmed?: boolean
+): string {
   const base = element.external
     ? "c4-node c4-node-external"
     : `c4-node c4-node-${element.type.toLowerCase()}`;
-  return isSelected ? `${base} c4-node-selected` : base;
+  const classes = [base];
+  if (isSelected) classes.push("c4-node-selected");
+  if (isHighlighted) classes.push("c4-node-highlighted");
+  if (isDimmed) classes.push("c4-node-dimmed");
+  return classes.join(" ");
 }
 
-function C4NodeRenderer({ data, selected }: NodeProps<Node<C4NodeData>>) {
-  const { element, hasChildren } = data;
+function C4NodeRenderer({ data, selected }: NodeProps<Node<ExtendedC4NodeData>>) {
+  const { element, hasChildren, isHighlighted, isDimmed } = data;
   return (
     <div
-      className={getNodeClassName(element, Boolean(selected))}
+      className={getNodeClassName(element, Boolean(selected), isHighlighted, isDimmed)}
       data-testid={`c4-node-${element.id}`}
+      data-highlighted={isHighlighted ? "true" : "false"}
+      data-dimmed={isDimmed ? "true" : "false"}
     >
       <Handle type="target" position={Position.Top} />
       <div className="c4-node-title">{element.name}</div>
@@ -56,13 +75,16 @@ function C4NodeRenderer({ data, selected }: NodeProps<Node<C4NodeData>>) {
 const nodeTypes = { c4Node: C4NodeRenderer };
 
 /**
- * Lienzo interactivo C4 basado en React Flow con drill-down y estado vacio para filtros.
+ * Lienzo interactivo C4 basado en React Flow con drill-down, resaltado de flujo/impacto y estado vacio.
  */
 export function C4Canvas({
   nodes,
   edges,
   selectedElementId,
   hasActiveFilters,
+  highlightedElementIds,
+  highlightedEdgeIds,
+  dimUnrelated = false,
   onSelectElement,
   onDrillDown,
   onClearFilters
@@ -89,16 +111,40 @@ export function C4Canvas({
     );
   }
 
-  const styledNodes = nodes.map((node) => ({
-    ...node,
-    selected: node.id === selectedElementId
-  }));
+  const styledNodes: Node<ExtendedC4NodeData>[] = nodes.map((node) => {
+    const isHighlighted = highlightedElementIds ? highlightedElementIds.has(node.id) : false;
+    const isDimmed = Boolean(dimUnrelated && highlightedElementIds && !isHighlighted);
+    return {
+      ...node,
+      selected: node.id === selectedElementId,
+      data: {
+        ...node.data,
+        isHighlighted,
+        isDimmed
+      }
+    };
+  });
+
+  const styledEdges: Edge[] = edges.map((edge) => {
+    if (!dimUnrelated || !highlightedEdgeIds) {
+      return edge;
+    }
+    const isHighlighted = highlightedEdgeIds.has(edge.id);
+    return {
+      ...edge,
+      animated: isHighlighted,
+      style: {
+        opacity: isHighlighted ? 1 : 0.2,
+        strokeWidth: isHighlighted ? 2.5 : 1
+      }
+    };
+  });
 
   return (
     <div style={{ width: "100%", height: "100%" }} data-testid="c4-react-flow-wrapper">
       <ReactFlow
         nodes={styledNodes}
-        edges={edges}
+        edges={styledEdges}
         nodeTypes={nodeTypes}
         fitView
         onPaneClick={() => onSelectElement(null)}

@@ -46,6 +46,7 @@ flowchart TD
 | Guardar documento / estado activo | `Ctrl+S` | `Cmd+S` | `WIN-MAIN-001` |
 | Buscar y filtrar elementos C4 | `Ctrl+F` | `Cmd+F` | `WIN-MAIN-001` |
 | Subir nivel jerarquico C4 | `Alt+Left` / `Backspace` | `Alt+Left` / `Backspace` | `WIN-MAIN-001` |
+| Paso anterior / siguiente en flujo dinamico | `ArrowLeft` / `ArrowRight` | `ArrowLeft` / `ArrowRight` | `WIN-MAIN-001` |
 | Abrir configuracion o preferencias | `Ctrl+,` | `Cmd+,` | Global |
 | Cerrar dialogo o cancelar operacion | `Escape` | `Escape` | Modal / Operación activa |
 | Salir de la aplicacion | `Alt+F4` / `Ctrl+Q` | `Cmd+Q` | Global (sujeto a `unsaved_changes_guard`) |
@@ -80,8 +81,8 @@ flowchart TD
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-003` | Agregados atajos `ArrowLeft`/`ArrowRight` para reproduccion de flujos dinamicos en `WIN-MAIN-001`. |
 | `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-002` | Agregados atajos de exploracion `Ctrl+F`/`Cmd+F` y `Alt+Left`/`Backspace` en `WIN-MAIN-001`. |
 | `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Documentados los 5 canales IPC reales de `apps/desktop/src/shared/ipc.ts`, endurecimiento `contextBridge` y vinculo `WIN-MAIN-001` -> `UF-DESKTOP-001`. |
-| `v1.0.0` | 2026-11-28 | `INIT` | Definición inicial de ventana principal `WIN-MAIN-001`, instancia única y contratos del SO. |
 
 > *Nota: Esta tabla mantiene una ventana deslizante de los últimos 3 cambios. Para el historial completo, consultar [`docs/backlog/changelog.md`](../backlog/changelog.md).*

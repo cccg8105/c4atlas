@@ -1,7 +1,7 @@
 import ELKModule from "elkjs/lib/elk.bundled.js";
 import type { ELK as ELKInstance, ElkNode } from "elkjs";
 import type { Edge, Node } from "@xyflow/react";
-import type { C4Element, C4Model, C4Relation } from "@c4atlas/core";
+import type { C4Element, C4Model, C4Relation, DynamicSequenceDTO } from "@c4atlas/core";
 
 const ELK = (
   (ELKModule as unknown as { default?: new () => ELKInstance }).default ??
@@ -58,6 +58,69 @@ export function selectVisibleGraph(
     elements: levelElements,
     relations: visibleRelations,
     childCountById
+  };
+}
+
+/**
+ * Construye el subgrafo de elementos y pasos numerados para una vista dinamica (UC-CORE-002).
+ */
+export function selectDynamicViewGraph(
+  model: C4Model,
+  sequence: DynamicSequenceDTO
+): { elements: C4Element[]; relations: C4Relation[]; childCountById: Map<string, number> } {
+  const stepElementIds = new Set<string>();
+  for (const step of sequence.orderedSteps) {
+    stepElementIds.add(step.sourceId);
+    stepElementIds.add(step.targetId);
+  }
+
+  const elements = model.elements.filter((el) => stepElementIds.has(el.id));
+  const relations: C4Relation[] = sequence.orderedSteps.map((step) => ({
+    id: `step_${step.order}`,
+    sourceId: step.sourceId,
+    targetId: step.targetId,
+    description: `${step.order}. ${step.description}`,
+    ...(step.protocol ? { protocol: step.protocol } : {}),
+    tags: [],
+    sensitivity: "internal"
+  }));
+
+  return {
+    elements,
+    relations,
+    childCountById: new Map<string, number>()
+  };
+}
+
+/**
+ * Resuelve y ordena los pasos de una vista dinamica en el renderer sin importar modulos Node.js.
+ */
+export function buildDynamicSequence(
+  model: C4Model,
+  viewId: string
+): DynamicSequenceDTO | null {
+  const view = model.views.find((v) => v.id === viewId && v.type === "dynamic");
+  if (!view) {
+    return null;
+  }
+
+  const elementsById = new Map(model.elements.map((el) => [el.id, el]));
+  const orderedSteps = [...view.steps]
+    .sort((a, b) => a.order - b.order)
+    .map((step) => ({
+      order: step.order,
+      sourceId: step.sourceId,
+      sourceName: elementsById.get(step.sourceId)?.name ?? step.sourceId,
+      targetId: step.targetId,
+      targetName: elementsById.get(step.targetId)?.name ?? step.targetId,
+      description: step.description,
+      ...(step.protocol ? { protocol: step.protocol } : {})
+    }));
+
+  return {
+    viewId: view.id,
+    title: view.title,
+    orderedSteps
   };
 }
 

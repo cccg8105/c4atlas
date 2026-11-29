@@ -95,10 +95,15 @@
 - **Artefactos a Modificar / Crear:**
   - `apps/desktop/src/renderer/components/DynamicFlowPlayer.tsx` [NEW]
   - `apps/desktop/src/renderer/components/ImpactOverlay.tsx` [NEW]
-  - `tests/desktop-flows-impact.spec.ts` [NEW]
+  - `apps/desktop/src/renderer/layout/elk-layout.ts` [MODIFY]
+  - `apps/desktop/src/renderer/components/C4Canvas.tsx` [MODIFY]
+  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
+  - `apps/desktop/src/renderer/theme/tokens.css` [MODIFY]
+  - `docs/technical/windowing-and-os-contracts.md` [MODIFY]
+  - `tests/desktop-flows-impact.spec.tsx` [NEW]
 - **Restricciones:** Atajos de teclado accesibles (flechas y `Escape`).
 #### Criterios de Aceptación:
-- [ ] Reproduce pasos numerados secuencialmente y resalta dependencias entrantes/salientes sobre el grafo.
+- [x] Reproduce pasos numerados secuencialmente y resalta dependencias entrantes/salientes sobre el grafo.
 
 ---
 
