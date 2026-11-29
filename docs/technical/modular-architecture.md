@@ -8,47 +8,17 @@ architecture_style: modular-monolith-clean
 ## 1. Diagrama de Modulos y Dependencias (Mermaid)
 
 ```mermaid
-classDiagram
-    direction TB
-
-    class ShellViewModel {
-        <<Presentation>>
-        +dispatchCommand(cmd)
-    }
-
-    class CoreModuleFacade {
-        <<interface>>
-        +executeUseCase(input)
-    }
-
-    class CoreApplicationService {
-        <<Application>>
-        +handle(command)
-    }
-
-    class CoreRepositoryPort {
-        <<interface>>
-        +load()
-        +save(aggregate)
-    }
-
-    class EmbeddedDbRepository {
-        <<Infrastructure>>
-        +load()
-        +save(aggregate)
-    }
-
-    class InMemoryEventBus {
-        <<SharedKernel>>
-        +publish(domainEvent)
-        +subscribe(handler)
-    }
-
-    ShellViewModel --> CoreModuleFacade : invoca fachada publica
-    CoreApplicationService ..|> CoreModuleFacade : implementa
-    CoreApplicationService --> CoreRepositoryPort : depende de puerto
-    CoreApplicationService --> InMemoryEventBus : publica eventos
-    EmbeddedDbRepository ..|> CoreRepositoryPort : implementa
+flowchart TB
+    DESKTOP["MOD-DESKTOP-001 (@c4atlas/desktop)\nElectron Main/Preload + React"] --> CORE["MOD-CORE-001 (@c4atlas/core)\nEsquema Zod, Validador, YAML/JSON"]
+    DESKTOP --> INDEX["MOD-INDEX-001 (@c4atlas/index)\nLadybugDB + Cypher"]
+    CLI["MOD-CLI-001 (@c4atlas/cli)\nvalidate, export, mcp"] --> CORE
+    CLI --> INDEX
+    CLI --> EXPORT["MOD-EXPORT-001 (@c4atlas/export)\nSVG (ELK.js), PNG (resvg), Mermaid"]
+    CLI --> MCP["MOD-MCP-001 (@c4atlas/mcp)\nRedaccion, RAG, Servidor MCP stdio"]
+    INDEX --> CORE
+    EXPORT --> CORE
+    MCP --> CORE
+    MCP --> INDEX
 ```
 
 ### Invariantes de Dominio Formales (OCL)
@@ -62,22 +32,20 @@ _Las invariantes `inv` de entidades y agregados complejos se documentan aquí si
 sequenceDiagram
     autonumber
     actor Usuario
-    participant UI as UI Thread (Chromium (React / TypeScript))
-    participant Facade as ModuleFacade
-    participant Worker as Background Worker
-    participant Repo as EmbeddedRepo (SQLite (better-sqlite3 WAL))
-    participant Bus as InMemoryEventBus
+    participant UI as Renderer (React / TypeScript)
+    participant IPC as Electron Main (IPC Bridge)
+    participant Core as MOD-CORE (@c4atlas/core)
+    participant Index as MOD-INDEX (LadybugDB)
+    participant Bus as coreEventBus
 
-    Usuario->>UI: Accion de usuario (clic o atajo)
-    UI->>UI: Transicion a estado Busy (NoDoubleSubmit)
-    UI->>Worker: Despacha comando con CancellationToken
-    Worker->>Facade: executeUseCase(inputDTO)
-    Facade->>Repo: Lee / persiste en transaccion local
-    Repo-->>Facade: Entidad actualizada
-    Facade->>Bus: publish(DomainEvent)
-    Facade-->>Worker: OutputDTO / Error tipado
-    Worker-->>UI: Marshal resultado al hilo UI
-    UI->>UI: Actualiza vista y restaura foco
+    Usuario->>UI: Accion de usuario (abrir repo o consulta)
+    UI->>IPC: Invoca canal c4atlas:* via contextBridge
+    IPC->>Core: loadC4Model / saveC4Model (canonicalizado)
+    Core-->>Bus: emit("Core.ModelSaved")
+    Core-->>IPC: C4Model + checksumSha256
+    IPC->>Index: syncModel / queryDependencies (Cypher)
+    Index-->>IPC: GraphQueryResultDTO
+    IPC-->>UI: DTO tipado (sin bloquear hilo UI)
 ```
 
 ---
@@ -86,7 +54,12 @@ sequenceDiagram
 
 | ID | Modulo | Responsabilidad | Fachada Publica | Alcance de Persistencia | Dependencias Permitidas | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `MOD-CORE-001` | `core` | Núcleo inicial de dominio y coordinación base de la aplicación. | `ICoreModuleFacade` | Tablas base en `SQLite (better-sqlite3 WAL)` | `none` | `Borrador` |
+| `MOD-CORE-001` | `core` | Esquema Zod C4, validacion `[BR-01]`/`[BR-02]`, vistas dinamicas y persistencia determinista `YAML`/`JSON`. | `@c4atlas/core` (`packages/core/src/index.ts`) | Archivos `c4atlas.yaml` / `c4atlas.json` en Git (escritura atomica) | `none` | `Activo` |
+| `MOD-INDEX-001` | `index` | Indexacion idempotente en LadybugDB y consultas Cypher parametrizadas de impacto y filtrado. | `@c4atlas/index` (`packages/index/src/index.ts`) | Indice derivado LadybugDB (`:memory:` o `.c4atlas/index.lbug`) | `MOD-CORE-001` | `Activo` |
+| `MOD-EXPORT-001` | `export` | Exportacion headless a `SVG` (`elkjs`), `PNG` (`@resvg/resvg-js`) y `Mermaid C4`. | `@c4atlas/export` (`packages/export/src/index.ts`) | Artefactos generados en `outputDir` validado | `MOD-CORE-001` | `Activo` |
+| `MOD-MCP-001` | `mcp` | Politicas de privacidad/redaccion (`restricted`), exportacion RAG (`llm-md`/`llm-json`) y servidor MCP `stdio`. | `@c4atlas/mcp` (`packages/mcp/src/index.ts`) | Lectura sobre LadybugDB en memoria; escritura opcional de archivos RAG | `MOD-CORE-001`, `MOD-INDEX-001` | `Activo` |
+| `MOD-CLI-001` | `cli` | Binario headless `c4atlas` (`validate`, `export`, `mcp`) para terminal y CI/CD. | `@c4atlas/cli` (`apps/cli/src/index.ts`) | Delegado a fachadas de `core`, `index`, `export`, `mcp` | `MOD-CORE-001`, `MOD-INDEX-001`, `MOD-EXPORT-001`, `MOD-MCP-001` | `Activo` |
+| `MOD-DESKTOP-001` | `desktop` | Shell Electron (`WIN-MAIN-001`), puente IPC `contextBridge`, temas por tokens y visor React. | `@c4atlas/desktop` (`apps/desktop/src/shared/ipc.ts`) | Delegado al proceso `main` sobre `core` e `index` | `MOD-CORE-001`, `MOD-INDEX-001` | `Activo` |
 
 ---
 
@@ -114,6 +87,7 @@ sequenceDiagram
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Sincronizacion del catalogo real de los 6 modulos activos (`MOD-CORE-001` a `MOD-DESKTOP-001`), fachadas y diagramas con LadybugDB. |
 | `v1.0.0` | 2026-11-28 | `INIT` | Estructura base del monolito modular, reglas acíclicas, Event Bus y concurrencia. |
 
 > *Nota: Esta tabla mantiene una ventana deslizante de los últimos 3 cambios. Para el historial completo, consultar [`docs/backlog/changelog.md`](../backlog/changelog.md).*

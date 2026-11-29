@@ -26,7 +26,7 @@ flowchart TD
 ## 2. Politica de Instancia Unica (`single_instance_policy`)
 
 - **Habilitada (`enabled`):** `true` (ajustar a `false` si el producto permite múltiples procesos independientes).
-- **Comportamiento en Segundo Lanzamiento:** Enfocar la ventana principal existente (`WIN-MAIN-001`) y reenviar argumentos CLI o ruta de archivo solicitada sin abrir una segunda instancia que bloquee `SQLite (better-sqlite3 WAL)`.
+- **Comportamiento en Segundo Lanzamiento:** Enfocar la ventana principal existente (`WIN-MAIN-001`) y reenviar argumentos CLI o ruta de archivo solicitada sin abrir una segunda instancia que bloquee el indice local de **LadybugDB**.
 - **Mecanismo IPC Local:** Named Pipes / Unix Domain Sockets / Mutex del SO según `hybrid-web`.
 
 ---
@@ -35,7 +35,7 @@ flowchart TD
 
 | ID | Nombre | Flujo (`UF-*`) | Rol | Geometria Minima (px) | Guardia Cambios (`unsaved_changes_guard`) | Comportamiento al Cerrar |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `WIN-MAIN-001` | `MainWindow` | `N/A` | `main` | `1024 x 680` | `true` | Solicita confirmación si hay estado `Dirty`; persiste geometría de ventana y cierra el proceso. |
+| `WIN-MAIN-001` | `MainWindow` | `UF-DESKTOP-001` | `main` | `1024 x 680` | `true` | Solicita confirmación si hay estado `Dirty`; cierra la conexion LadybugDB (`before-quit`) y finaliza el proceso. |
 
 ---
 
@@ -60,13 +60,17 @@ flowchart TD
 - **System Tray (`system_tray`):** Deshabilitado por defecto (`none`); documentar comportamiento de minimizar vs. cerrar si se adopta `tray-resident`.
 - **Permisos del SO (`os_permissions`):** Operación estándar en espacio de usuario sin elevación de administrador ni privilegios root.
 
-### Contratos IPC / FFI (Opcional para Shells Hibridos o Puentes Nativos)
+### Contratos IPC / FFI (Electron `contextBridge` — `apps/desktop/src/shared/ipc.ts`)
 
-> *Aplicable cuando el stack (`electron`) utiliza un shell híbrido WebView o invocaciones nativas por FFI. Proyectos nativos puros v1.0.0 pueden omitir esta tabla o marcarla como `none`.*
+> *Endurecimiento obligatorio en `WIN-MAIN-001`: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`. El renderer accede unicamente a `window.c4atlasApi`.*
 
 | Canal / Simbolo | Direccion | Contrato de Payload | Validacion de Seguridad |
 | :--- | :--- | :--- | :--- |
-| `cmd:example_action` | `UI -> Core` | `{ input: string }` -> `{ ok: bool, data?: object }` | Validar esquema del payload en el core, restringir capacidades al `allowlist` declarado y canonizar cualquier ruta de archivo. |
+| `c4atlas:dialog:openRepo` | `UI -> Main` | `()` -> `LoadedRepositoryDTO \| null` | Dialogo nativo `dialog.showOpenDialog` (`openDirectory`), canonicalizacion con `realpathSync` y `resolveSafePath`. |
+| `c4atlas:model:load` | `UI -> Main` | `(projectRoot: string, modelFile?: string)` -> `LoadedRepositoryDTO` | Validacion Zod + `[BR-01]` y proteccion anti Path Traversal (`PathSecurityError`). |
+| `c4atlas:index:queryDependencies` | `UI -> Main` | `DependencyQueryInput` -> `GraphQueryResultDTO` | Consultas Cypher parametrizadas de solo lectura y `1 <= maxDepth <= 10`. |
+| `c4atlas:index:filterElements` | `UI -> Main` | `GraphFilterInput` -> `GraphQueryResultDTO` | Parametros tipados de solo lectura sobre el indice LadybugDB. |
+| `c4atlas:theme:getSystem` | `UI -> Main` | `()` -> `"light" \| "dark" \| "high-contrast"` | Lectura de `nativeTheme` del SO sin acceso a archivos. |
 
 ---
 
@@ -74,6 +78,7 @@ flowchart TD
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Documentados los 5 canales IPC reales de `apps/desktop/src/shared/ipc.ts`, endurecimiento `contextBridge` y vinculo `WIN-MAIN-001` -> `UF-DESKTOP-001`. |
 | `v1.0.0` | 2026-11-28 | `INIT` | Definición inicial de ventana principal `WIN-MAIN-001`, instancia única y contratos del SO. |
 
 > *Nota: Esta tabla mantiene una ventana deslizante de los últimos 3 cambios. Para el historial completo, consultar [`docs/backlog/changelog.md`](../backlog/changelog.md).*

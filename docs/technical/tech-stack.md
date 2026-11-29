@@ -19,11 +19,12 @@ ecosystem: "electron"
 <!-- SYNC:TECH_STACK:END -->
 
 ### Librerias Especializadas de C4Atlas
-- **Lienzo y Auto-Layout:** `@xyflow/react` (React Flow) + `elkjs` (ELK.js para jerarquias C4 anidadas).
-- **Editor de Codigo y Validacion:** Monaco Editor (`JSON`/`YAML`), `js-yaml` y `zod` (esquema tipado y serializacion determinista).
-- **Motor de Grafos y Busqueda IA:** `@ladybugdb/core` (LadybugDB embebido para Cypher, full-text y busqueda vectorial HNSW).
-- **Integracion MCP:** `@modelcontextprotocol/sdk` (servidor local de solo lectura).
-- **Empaquetado Monorepo:** `pnpm` workspaces (`packages/core`, `packages/index`, `packages/export`, `packages/mcp`, `apps/desktop`, `apps/cli`).
+- **Lienzo y Auto-Layout:** `@xyflow/react` (React Flow), `elkjs` (layout jerarquico C4) y `lucide-react` (iconografia).
+- **Exportacion Headless:** `elkjs` (SVG) y `@resvg/resvg-js` (rasterizacion PNG sin X11/Wayland).
+- **Editor de Codigo y Validacion:** `js-yaml`, `zod` (`^4.6.6`, esquema tipado y serializacion determinista) y Monaco Editor (planificado en `v1.4.0`).
+- **Motor de Grafos y Busqueda IA:** `@ladybugdb/core` (`^0.23.0`, LadybugDB embebido para Cypher y recuperacion determinista).
+- **Integracion MCP y CLI:** `@modelcontextprotocol/sdk` (`^1.12.0`, transporte `stdio` solo lectura) y `commander` (`^13.1.0`).
+- **Build y Pruebas:** `pnpm` workspaces, `vite` (`^6.1.0`), `vitest` (`^4.1.12`), `@testing-library/react` y `jsdom`.
 
 ---
 
@@ -31,22 +32,21 @@ ecosystem: "electron"
 
 ```mermaid
 flowchart TB
-    UI["Capa UI Nativa (Chromium (React / TypeScript) en src/renderer)"] -->|"Comandos y Estado Reactivo"| FAC["Fachadas Publicas de Modulos (src/main)"]
-    FAC -->|"Casos de Uso UC-* y Reglas BR-*"| DOM["Dominio e Invariantes OCL"]
-    FAC -->|"Eventos Internos"| BUS["Event Bus en Memoria"]
-    DOM -->|"Puertos de Persistencia"| DB["Persistencia Embebida (SQLite (better-sqlite3 WAL))"]
-    DOM -->|"Puertos de Sistema"| OS["OS Keyring, Sistema de Archivos y Ventanas"]
+    UI["Renderer React + TypeScript (apps/desktop/src/renderer)"] -->|"IPC contextBridge"| MAIN["Electron Main / CLI (apps/desktop, apps/cli)"]
+    MAIN -->|"Fachadas Publicas"| FAC["Modulos de Dominio (packages/core, index, export, mcp)"]
+    FAC -->|"Eventos Internos"| BUS["coreEventBus en Memoria"]
+    FAC -->|"Fuente de Verdad"| GIT["Archivos c4atlas.yaml / c4atlas.json en Git"]
+    FAC -->|"Indice Derivado"| LBUG["LadybugDB Embebido (@ladybugdb/core)"]
 ```
 
 ---
 
 ## 3. Convenciones de Codigo y Estructura
 
-- **Codigo Fuente Principal:** `src`
-- **Capa de Vistas / Presentacion:** `src/renderer`
-- **Modulos de Dominio:** `src/main`
-- **Patron de Pruebas:** `tests/{slug}.spec.ts`
-- **Nomenclatura:** Clases, tipos, ViewModels y entidades en `PascalCase`; constantes de configuración en `UPPER_SNAKE_CASE`.
+- **Paquetes de Dominio (`packages/`):** `packages/core/src`, `packages/index/src`, `packages/export/src`, `packages/mcp/src`.
+- **Aplicaciones (`apps/`):** `apps/cli/src` (CLI headless) y `apps/desktop/src/{main,preload,renderer,shared}` (Electron + React).
+- **Patron de Pruebas:** `tests/{slug}.spec.ts` y `tests/{slug}.spec.tsx` (Vitest).
+- **Nomenclatura:** Clases, tipos, componentes React y entidades en `PascalCase`; constantes de configuración en `UPPER_SNAKE_CASE`.
 
 ---
 
@@ -75,6 +75,7 @@ flowchart TB
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Actualizadas rutas del monorepo (`packages/*`, `apps/*`), librerias vigentes (`zod 4.6`, `vitest 4.1`, `@resvg/resvg-js`, `commander`, `vite`) y diagrama de capas con LadybugDB. |
 | `v1.0.0` | 2026-11-28 | `INIT` | Configuración base del stack nativo `Electron (Node.js + Chromium)`, presupuestos desktop y seguridad local. |
 
 > *Nota: Esta tabla mantiene una ventana deslizante de los últimos 3 cambios. Para el historial completo, consultar [`docs/backlog/changelog.md`](../backlog/changelog.md).*
