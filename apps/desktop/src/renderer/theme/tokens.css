@@ -1,0 +1,236 @@
+:root,
+[data-theme="light"] {
+  --bg-base: #F5F6F8;
+  --surface: #FFFFFF;
+  --surface-elevated: #F0F2F5;
+  --primary: #0F52BA;
+  --primary-hover: #0B3E91;
+  --primary-contrast: #FFFFFF;
+  --text-main: #181B20;
+  --text-muted: #4E5866;
+  --border: #D4D9E2;
+  --danger: #C92A2A;
+  --warning: #B45309;
+  --success: #1E7E34;
+
+  --c4-person: #08427B;
+  --c4-system: #1168BD;
+  --c4-container: #438DD5;
+  --c4-component: #85BBF0;
+  --c4-component-text: #0F172A;
+  --c4-external: #6B7280;
+  --c4-node-text: #FFFFFF;
+}
+
+[data-theme="dark"] {
+  --bg-base: #111317;
+  --surface: #1A1D23;
+  --surface-elevated: #232730;
+  --primary: #4C8DFF;
+  --primary-hover: #70A5FF;
+  --primary-contrast: #0B1220;
+  --text-main: #F1F3F5;
+  --text-muted: #9AA4B2;
+  --border: #2F3541;
+  --danger: #FF6B6B;
+  --warning: #F59F00;
+  --success: #51CF66;
+
+  --c4-person: #1D4ED8;
+  --c4-system: #2563EB;
+  --c4-container: #3B82F6;
+  --c4-component: #60A5FA;
+  --c4-component-text: #0F172A;
+  --c4-external: #4B5563;
+  --c4-node-text: #FFFFFF;
+}
+
+[data-theme="high-contrast"] {
+  --bg-base: #000000;
+  --surface: #000000;
+  --surface-elevated: #1A1A1A;
+  --primary: #FFFF00;
+  --primary-hover: #FFFFFF;
+  --primary-contrast: #000000;
+  --text-main: #FFFFFF;
+  --text-muted: #E0E0E0;
+  --border: #FFFFFF;
+  --danger: #FF4D4D;
+  --warning: #FFD43B;
+  --success: #00FF7F;
+
+  --c4-person: #00FFFF;
+  --c4-system: #FFFF00;
+  --c4-container: #00FF7F;
+  --c4-component: #FFFFFF;
+  --c4-component-text: #000000;
+  --c4-external: #E0E0E0;
+  --c4-node-text: #000000;
+}
+
+[data-density="compact"] {
+  --control-height: 24px;
+  --row-height: 24px;
+  --pad-x: 6px;
+}
+
+[data-density="standard"] {
+  --control-height: 28px;
+  --row-height: 32px;
+  --pad-x: 10px;
+}
+
+[data-density="comfortable"] {
+  --control-height: 34px;
+  --row-height: 40px;
+  --pad-x: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  font-family: "Segoe UI Variable Text", "SF Pro Text", "Inter", sans-serif;
+  font-size: 13px;
+}
+
+.c4-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-base);
+  color: var(--text-main);
+}
+
+.c4-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.c4-topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.c4-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  background-color: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.c4-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.c4-sidebar {
+  width: 240px;
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.c4-inspector {
+  width: 280px;
+  background-color: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.c4-canvas-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--bg-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c4-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.c4-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-height);
+  padding: 0 var(--pad-x);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-elevated);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.c4-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+  border-color: var(--primary);
+}
+
+.c4-btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.c4-select {
+  height: var(--control-height);
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+.c4-empty-card {
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  text-align: center;
+}
+
+.c4-error-banner {
+  padding: 8px 12px;
+  background-color: var(--surface);
+  color: var(--danger);
+  border-bottom: 1px solid var(--danger);
+  font-size: 12px;
+}

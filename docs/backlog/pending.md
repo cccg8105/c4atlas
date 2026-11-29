@@ -44,13 +44,19 @@
 #### Fronteras y Artefactos:
 - **Módulos Afectados:** `desktop`
 - **Artefactos a Modificar / Crear:**
+  - `apps/desktop/vite.config.ts` [NEW]
+  - `apps/desktop/src/shared/ipc.ts` [NEW]
+  - `apps/desktop/src/main/repo-service.ts` [NEW]
   - `apps/desktop/src/main/index.ts` [NEW]
   - `apps/desktop/src/preload/index.ts` [NEW]
   - `apps/desktop/src/renderer/theme/tokens.css` [NEW]
-  - `tests/desktop-shell.spec.ts` [NEW]
+  - `apps/desktop/src/renderer/App.tsx` [NEW]
+  - `apps/desktop/src/renderer/main.tsx` [NEW]
+  - `apps/desktop/src/renderer/index.html` [NEW]
+  - `tests/desktop-shell.spec.tsx` [NEW]
 - **Restricciones:** `contextIsolation: true`, `nodeIntegration: false`, Single-Instance Lock activo y cero colores hexadecimales hardcodeados en UI.
 #### Criterios de Aceptación:
-- [ ] Ventana `WIN-MAIN-001` abre repositorios locales via dialogo nativo y soporta temas `light`, `dark` y `high-contrast`.
+- [x] Ventana `WIN-MAIN-001` abre repositorios locales via dialogo nativo y soporta temas `light`, `dark` y `high-contrast`.
 
 ### [REQ-DESK-DESKTOP-002] Visor Interactivo C4 (React Flow + ELK.js, Drill-down y Filtros)
 - **Prioridad:** P1
