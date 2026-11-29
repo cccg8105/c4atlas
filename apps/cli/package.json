@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@c4atlas/core": "workspace:*",
+    "@c4atlas/export": "workspace:*",
     "@c4atlas/index": "workspace:*",
     "commander": "^13.1.0"
   }

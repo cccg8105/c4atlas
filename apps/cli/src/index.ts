@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
+import { runExportCommand } from "./commands/export.js";
 import { runValidateCommand } from "./commands/validate.js";
 
 const program = new Command();
@@ -19,5 +20,26 @@ program
     const code = await runValidateCommand(opts);
     process.exitCode = code;
   });
+
+program
+  .command("export")
+  .description("Exporta vistas del modelo C4 a SVG, PNG o Mermaid C4 de forma headless")
+  .option("-d, --dir <path>", "Directorio raiz del proyecto")
+  .option("-f, --file <path>", "Ruta relativa al archivo del modelo (por defecto c4atlas.yaml)")
+  .option("-o, --out <dir>", "Directorio de salida relativo al proyecto", "docs/diagrams")
+  .option("--format <formats>", "Formatos separados por coma (svg,png,mermaid)", "svg,mermaid")
+  .option("--views <ids>", "IDs de vistas a exportar separados por coma")
+  .action(
+    async (opts: {
+      dir?: string;
+      file?: string;
+      out?: string;
+      format?: string;
+      views?: string;
+    }) => {
+      const code = await runExportCommand(opts);
+      process.exitCode = code;
+    }
+  );
 
 await program.parseAsync(process.argv);
