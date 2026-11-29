@@ -105,7 +105,7 @@
   - `tests/cli-validate.spec.ts` [NEW]
 - **Restricciones:** Ejecucion 100% headless; retorna codigo `0` en exito y distinto de `0` ante errores.
 #### Criterios de Aceptación:
-- [ ] `c4atlas validate` valida el modelo en disco y reporta errores con ubicacion clara.
+- [x] `c4atlas validate` valida el modelo en disco y reporta errores con ubicacion clara.
 
 ---
 
