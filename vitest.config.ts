@@ -4,7 +4,8 @@ import path from "node:path";
 export default defineConfig({
   resolve: {
     alias: {
-      "@c4atlas/core": path.resolve(__dirname, "packages/core/src/index.ts")
+      "@c4atlas/core": path.resolve(__dirname, "packages/core/src/index.ts"),
+      "@c4atlas/index": path.resolve(__dirname, "packages/index/src/index.ts")
     }
   },
   test: {

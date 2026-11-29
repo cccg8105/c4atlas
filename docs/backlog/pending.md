@@ -86,8 +86,8 @@
   - `tests/index-ladybug.spec.ts` [NEW]
 - **Restricciones:** El indice LadybugDB es derivado y reconstruible desde JSON/YAML; consultas Cypher parametrizadas y acotadas (`maxDepth <= 10`).
 #### Criterios de Aceptación:
-- [ ] Sincroniza nodos y relaciones de modelos medianos en menos de 1 segundo.
-- [ ] Ejecuta consultas de impacto entrante/saliente y filtros por etiquetas/tecnologia.
+- [x] Sincroniza nodos y relaciones de modelos medianos en menos de 1 segundo.
+- [x] Ejecuta consultas de impacto entrante/saliente y filtros por etiquetas/tecnologia.
 
 ### [REQ-DESK-CLI-001] CLI Base para Validacion en Terminal y CI/CD
 - **Prioridad:** P1
