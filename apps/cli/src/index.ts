@@ -27,7 +27,11 @@ program
   .option("-d, --dir <path>", "Directorio raiz del proyecto")
   .option("-f, --file <path>", "Ruta relativa al archivo del modelo (por defecto c4atlas.yaml)")
   .option("-o, --out <dir>", "Directorio de salida relativo al proyecto", "docs/diagrams")
-  .option("--format <formats>", "Formatos separados por coma (svg,png,mermaid)", "svg,mermaid")
+  .option(
+    "--format <formats>",
+    "Formatos separados por coma (svg,png,mermaid,llm-md,llm-json)",
+    "svg,mermaid"
+  )
   .option("--views <ids>", "IDs de vistas a exportar separados por coma")
   .action(
     async (opts: {

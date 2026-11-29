@@ -67,10 +67,13 @@
 - **Artefactos a Modificar / Crear:**
   - `packages/mcp/src/redaction.ts` [NEW]
   - `packages/mcp/src/rag-exporter.ts` [NEW]
+  - `packages/mcp/src/index.ts` [NEW]
+  - `apps/cli/src/commands/export.ts` [MODIFY]
+  - `apps/cli/src/index.ts` [MODIFY]
   - `tests/mcp-redaction.spec.ts` [NEW]
 - **Restricciones:** Omitir o enmascarar todo elemento o atributo `restricted` antes de serializar salidas `llm-md` / `llm-json`.
 #### Criterios de Aceptación:
-- [ ] Pruebas automatizadas confirman cero fugas de campos `restricted` en exportaciones RAG.
+- [x] Pruebas automatizadas confirman cero fugas de campos `restricted` en exportaciones RAG.
 
 ### [REQ-DESK-MCP-002] Servidor MCP Local de Solo Lectura sobre LadybugDB
 - **Prioridad:** P1

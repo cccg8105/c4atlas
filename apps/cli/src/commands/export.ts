@@ -6,6 +6,7 @@ import {
   PathSecurityError
 } from "@c4atlas/core";
 import { exportViews, type ExportFormat } from "@c4atlas/export";
+import { exportRagFiles, type RagExportFormat } from "@c4atlas/mcp";
 
 export interface ExportCommandOptions {
   dir?: string;
@@ -25,7 +26,8 @@ const defaultIO: ExportIO = {
   stderr: (msg) => console.error(msg)
 };
 
-const VALID_FORMATS = new Set<ExportFormat>(["svg", "png", "mermaid"]);
+const VISUAL_FORMATS = new Set<ExportFormat>(["svg", "png", "mermaid"]);
+const RAG_FORMATS = new Set<RagExportFormat>(["llm-md", "llm-json"]);
 
 function resolveDefaultModelFile(projectRoot: string, explicitFile?: string): string {
   if (explicitFile) {
@@ -41,7 +43,7 @@ function resolveDefaultModelFile(projectRoot: string, explicitFile?: string): st
 }
 
 /**
- * Ejecuta la exportacion headless de vistas C4 (UC-EXPORT-001 / REQ-DESK-EXPORT-001).
+ * Ejecuta la exportacion headless de vistas C4 y contexto RAG (UC-EXPORT-001 / UC-MCP-001).
  */
 export async function runExportCommand(
   options: ExportCommandOptions,
@@ -56,17 +58,24 @@ export async function runExportCommand(
     .map((f) => f.trim().toLowerCase())
     .filter(Boolean);
 
-  const formats: ExportFormat[] = [];
+  const visualFormats: ExportFormat[] = [];
+  const ragFormats: RagExportFormat[] = [];
+
   for (const fmt of rawFormats) {
-    if (!VALID_FORMATS.has(fmt as ExportFormat)) {
+    if (VISUAL_FORMATS.has(fmt as ExportFormat)) {
+      visualFormats.push(fmt as ExportFormat);
+    } else if (RAG_FORMATS.has(fmt as RagExportFormat)) {
+      ragFormats.push(fmt as RagExportFormat);
+    } else {
       io.stderr(`[ERROR] Formato de exportacion no soportado: '${fmt}'`);
       return 1;
     }
-    formats.push(fmt as ExportFormat);
   }
 
-  if (formats.length === 0) {
-    io.stderr("[ERROR] Debe especificar al menos un formato valido (svg, png, mermaid)");
+  if (visualFormats.length === 0 && ragFormats.length === 0) {
+    io.stderr(
+      "[ERROR] Debe especificar al menos un formato valido (svg, png, mermaid, llm-md, llm-json)"
+    );
     return 1;
   }
 
@@ -79,14 +88,27 @@ export async function runExportCommand(
 
   try {
     const loaded = await loadC4Model(projectRoot, modelFile);
-    const result = await exportViews(projectRoot, loaded.model, {
-      outputDir,
-      formats,
-      viewIds
-    });
+    const allGenerated: string[] = [];
 
-    io.stdout(`[OK] Exportacion completada (${result.generatedPaths.length} archivos):`);
-    for (const relPath of result.generatedPaths) {
+    if (visualFormats.length > 0) {
+      const visualResult = await exportViews(projectRoot, loaded.model, {
+        outputDir,
+        formats: visualFormats,
+        viewIds
+      });
+      allGenerated.push(...visualResult.generatedPaths);
+    }
+
+    if (ragFormats.length > 0) {
+      const ragResult = await exportRagFiles(projectRoot, loaded.model, {
+        outputDir,
+        formats: ragFormats
+      });
+      allGenerated.push(...ragResult.generatedPaths);
+    }
+
+    io.stdout(`[OK] Exportacion completada (${allGenerated.length} archivos):`);
+    for (const relPath of allGenerated) {
       io.stdout(`  - ${relPath}`);
     }
     return 0;

@@ -32,6 +32,9 @@ importers:
       '@c4atlas/index':
         specifier: workspace:*
         version: link:../../packages/index
+      '@c4atlas/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       commander:
         specifier: ^13.1.0
         version: 13.1.0
@@ -69,6 +72,12 @@ importers:
       '@ladybugdb/core':
         specifier: ^0.23.0
         version: 0.23.0
+
+  packages/mcp:
+    dependencies:
+      '@c4atlas/core':
+        specifier: workspace:*
+        version: link:../core
 
 packages:
 
