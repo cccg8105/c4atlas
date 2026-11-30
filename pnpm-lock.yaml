@@ -68,9 +68,15 @@ importers:
       '@c4atlas/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@c4atlas/export':
+        specifier: workspace:*
+        version: link:../../packages/export
       '@c4atlas/index':
         specifier: workspace:*
         version: link:../../packages/index
+      '@c4atlas/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@monaco-editor/react':
         specifier: ^4.7.0
         version: 4.7.0(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

@@ -73,6 +73,8 @@ describe("MOD-DESKTOP: Shell Electron, IPC Seguro y Temas (REQ-DESK-DESKTOP-001)
       }),
       loadModel: vi.fn(),
       saveModel: vi.fn(),
+      runExport: vi.fn(),
+      toggleMcp: vi.fn(),
       queryDependencies: vi.fn(),
       filterElements: vi.fn(),
       getSystemTheme: vi.fn().mockResolvedValue("dark")

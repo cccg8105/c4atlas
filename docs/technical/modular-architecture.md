@@ -59,7 +59,7 @@ sequenceDiagram
 | `MOD-EXPORT-001` | `export` | Exportacion headless a `SVG` (`elkjs`), `PNG` (`@resvg/resvg-js`) y `Mermaid C4`. | `@c4atlas/export` (`packages/export/src/index.ts`) | Artefactos generados en `outputDir` validado | `MOD-CORE-001` | `Activo` |
 | `MOD-MCP-001` | `mcp` | Politicas de privacidad/redaccion (`restricted`), exportacion RAG (`llm-md`/`llm-json`) y servidor MCP `stdio`. | `@c4atlas/mcp` (`packages/mcp/src/index.ts`) | Lectura sobre LadybugDB en memoria; escritura opcional de archivos RAG | `MOD-CORE-001`, `MOD-INDEX-001` | `Activo` |
 | `MOD-CLI-001` | `cli` | Binario headless `c4atlas` (`validate`, `export`, `mcp`) para terminal y CI/CD. | `@c4atlas/cli` (`apps/cli/src/index.ts`) | Delegado a fachadas de `core`, `index`, `export`, `mcp` | `MOD-CORE-001`, `MOD-INDEX-001`, `MOD-EXPORT-001`, `MOD-MCP-001` | `Activo` |
-| `MOD-DESKTOP-001` | `desktop` | Shell Electron (`WIN-MAIN-001`), puente IPC `contextBridge`, temas por tokens y visor React. | `@c4atlas/desktop` (`apps/desktop/src/shared/ipc.ts`) | Delegado al proceso `main` sobre `core` e `index` | `MOD-CORE-001`, `MOD-INDEX-001` | `Activo` |
+| `MOD-DESKTOP-001` | `desktop` | Shell Electron (`WIN-MAIN-001`), puente IPC `contextBridge`, temas por tokens y visor React. | `@c4atlas/desktop` (`apps/desktop/src/shared/ipc.ts`) | Delegado al proceso `main` sobre `core`, `index`, `export` y `mcp` | `MOD-CORE-001`, `MOD-INDEX-001`, `MOD-EXPORT-001`, `MOD-MCP-001` | `Activo` |
 
 ---
 
@@ -87,6 +87,7 @@ sequenceDiagram
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.4.0` | 2026-11-29 | `REQ-DESK-DESKTOP-005` | Ampliadas dependencias permitidas de `MOD-DESKTOP-001` hacia `MOD-EXPORT-001` y `MOD-MCP-001` via IPC. |
 | `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Sincronizacion del catalogo real de los 6 modulos activos (`MOD-CORE-001` a `MOD-DESKTOP-001`), fachadas y diagramas con LadybugDB. |
 | `v1.0.0` | 2026-11-28 | `INIT` | Estructura base del monolito modular, reglas acíclicas, Event Bus y concurrencia. |
 

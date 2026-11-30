@@ -72,11 +72,18 @@
 #### Fronteras y Artefactos:
 - **Módulos Afectados:** `desktop`, `export`, `mcp`
 - **Artefactos a Modificar / Crear:**
+  - `apps/desktop/src/shared/ipc.ts` [MODIFY]
+  - `apps/desktop/src/main/repo-service.ts` [MODIFY]
+  - `apps/desktop/src/main/index.ts` [MODIFY]
+  - `apps/desktop/src/preload/index.ts` [MODIFY]
   - `apps/desktop/src/renderer/components/ExportAndPrivacyDialog.tsx` [NEW]
-  - `tests/desktop-export-mcp-ui.spec.ts` [NEW]
+  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
+  - `docs/technical/modular-architecture.md` [MODIFY]
+  - `docs/technical/windowing-and-os-contracts.md` [MODIFY]
+  - `tests/desktop-export-mcp-ui.spec.tsx` [NEW]
 - **Restricciones:** Validacion de rutas locales via dialogo nativo del SO.
 #### Criterios de Aceptación:
-- [ ] Permite exportar formatos visuales/RAG, configurar exclusion `restricted` y activar/detener el servidor MCP local desde UI.
+- [x] Permite exportar formatos visuales/RAG, configurar exclusion `restricted` y activar/detener el servidor MCP local desde UI.
 
 ---
 

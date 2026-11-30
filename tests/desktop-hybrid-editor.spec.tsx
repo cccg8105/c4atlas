@@ -117,6 +117,8 @@ describe("MOD-DESKTOP: Edicion Hibrida Bidireccional y Guardado IPC (REQ-DESK-DE
       }),
       loadModel: vi.fn(),
       saveModel: saveMock,
+      runExport: vi.fn(),
+      toggleMcp: vi.fn(),
       queryDependencies: vi.fn(),
       filterElements: vi.fn().mockResolvedValue({ matchingElementIds: [], relationIds: [] }),
       getSystemTheme: vi.fn().mockResolvedValue("light")

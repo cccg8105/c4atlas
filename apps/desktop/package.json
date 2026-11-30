@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@c4atlas/core": "workspace:*",
+    "@c4atlas/export": "workspace:*",
     "@c4atlas/index": "workspace:*",
+    "@c4atlas/mcp": "workspace:*",
     "@monaco-editor/react": "^4.7.0",
     "@xyflow/react": "^12.4.4",
     "elkjs": "^0.9.3",

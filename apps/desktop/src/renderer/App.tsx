@@ -3,6 +3,7 @@ import type { Edge, Node } from "@xyflow/react";
 import yaml from "js-yaml";
 import {
   Code2,
+  Download,
   FolderOpen,
   Moon,
   PanelLeft,
@@ -21,6 +22,7 @@ import { C4Canvas } from "./components/C4Canvas.js";
 import { CodeSidePanel } from "./components/CodeSidePanel.js";
 import { DynamicFlowPlayer } from "./components/DynamicFlowPlayer.js";
 import { ElementInspector } from "./components/ElementInspector.js";
+import { ExportAndPrivacyDialog } from "./components/ExportAndPrivacyDialog.js";
 import { FilterBar, type ActiveFilters } from "./components/FilterBar.js";
 import {
   ImpactBanner,
@@ -39,7 +41,9 @@ import { editorReducer, INITIAL_EDITOR_STATE } from "./state/editor-fsm.js";
 import type {
   C4AtlasDesktopApi,
   DensityMode,
+  DesktopExportFormat,
   LoadedRepositoryDTO,
+  McpStatusDTO,
   ResolvedTheme,
   ThemeMode
 } from "../shared/ipc.js";
@@ -127,6 +131,14 @@ export function App() {
 
   const [activeImpact, setActiveImpact] = useState<ImpactState | null>(null);
   const [isAnalyzingImpact, setIsAnalyzingImpact] = useState(false);
+
+  const [showExportDialog, setShowExportDialog] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [lastExportSummary, setLastExportSummary] = useState<string | null>(null);
+  const [mcpStatus, setMcpStatus] = useState<McpStatusDTO>({
+    active: false,
+    commandHint: ""
+  });
 
   const activeModel = editor.draftModel ?? repo?.model ?? null;
   const activeFormat: "yaml" | "json" = repo?.filePath.endsWith(".json") ? "json" : "yaml";
@@ -338,15 +350,61 @@ export function App() {
   }, [repo, editor, activeFormat]);
 
   useEffect(() => {
-    const handleSaveShortcut = (event: KeyboardEvent) => {
+    const handleGlobalShortcuts = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         void handleSaveModel();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "e" && repo) {
+        event.preventDefault();
+        setShowExportDialog(true);
       }
     };
-    window.addEventListener("keydown", handleSaveShortcut);
-    return () => window.removeEventListener("keydown", handleSaveShortcut);
-  }, [handleSaveModel]);
+    window.addEventListener("keydown", handleGlobalShortcuts);
+    return () => window.removeEventListener("keydown", handleGlobalShortcuts);
+  }, [handleSaveModel, repo]);
+
+  const handleRunExport = useCallback(
+    async (options: {
+      outputDir: string;
+      formats: DesktopExportFormat[];
+      excludeRestricted: boolean;
+    }) => {
+      if (!repo || !activeModel || !window.c4atlasApi?.runExport) {
+        setErrorMessage("Exportacion IPC no disponible en este entorno");
+        return;
+      }
+      setIsExporting(true);
+      setErrorMessage(null);
+      try {
+        const res = await window.c4atlasApi.runExport({
+          projectRoot: repo.projectRoot,
+          model: activeModel,
+          outputDir: options.outputDir,
+          formats: options.formats,
+          excludeRestricted: options.excludeRestricted
+        });
+        setLastExportSummary(
+          `Exportados ${res.generatedPaths.length} archivos (${res.redactedCount} elementos redactados)`
+        );
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : String(err));
+      } finally {
+        setIsExporting(false);
+      }
+    },
+    [repo, activeModel]
+  );
+
+  const handleToggleMcp = useCallback(
+    async (enable: boolean) => {
+      if (!repo || !window.c4atlasApi?.toggleMcp) {
+        return;
+      }
+      const next = await window.c4atlasApi.toggleMcp(repo.projectRoot, enable);
+      setMcpStatus(next);
+    },
+    [repo]
+  );
 
   const handleOpenRepository = async () => {
     setErrorMessage(null);
@@ -591,15 +649,26 @@ export function App() {
           </button>
 
           {repo ? (
-            <button
-              type="button"
-              className="c4-btn"
-              aria-label="Alternar editor de codigo"
-              onClick={() => setShowCodePanel((v) => !v)}
-            >
-              <Code2 size={14} />
-              <span>Codigo</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="c4-btn"
+                aria-label="Exportar y control MCP"
+                onClick={() => setShowExportDialog(true)}
+              >
+                <Download size={14} />
+                <span>Exportar / IA</span>
+              </button>
+              <button
+                type="button"
+                className="c4-btn"
+                aria-label="Alternar editor de codigo"
+                onClick={() => setShowCodePanel((v) => !v)}
+              >
+                <Code2 size={14} />
+                <span>Codigo</span>
+              </button>
+            </>
           ) : null}
 
           <label htmlFor="theme-select" style={{ fontSize: 12 }}>
@@ -810,6 +879,18 @@ export function App() {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {showExportDialog && repo ? (
+        <ExportAndPrivacyDialog
+          projectRoot={repo.projectRoot}
+          mcpStatus={mcpStatus}
+          isExporting={isExporting}
+          lastExportSummary={lastExportSummary}
+          onExport={(opts) => void handleRunExport(opts)}
+          onToggleMcp={(enable) => void handleToggleMcp(enable)}
+          onClose={() => setShowExportDialog(false)}
+        />
       ) : null}
 
       <footer className="c4-statusbar">

@@ -12,6 +12,7 @@ import { IPC_CHANNELS, type ResolvedTheme } from "../shared/ipc.js";
 import {
   getMainWindowOptions,
   loadAndIndexRepository,
+  runRepositoryExport,
   saveAndIndexRepository
 } from "./repo-service.js";
 
@@ -83,6 +84,23 @@ function registerIpcHandlers(): void {
         graphIndex,
         modelFile
       );
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.RUN_EXPORT,
+    async (_event, request: Parameters<typeof runRepositoryExport>[0]) => {
+      return runRepositoryExport(request);
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.TOGGLE_MCP,
+    async (_event, projectRoot: string, enable: boolean) => {
+      return {
+        active: Boolean(enable),
+        commandHint: `c4atlas mcp --dir "${projectRoot}"`
+      };
     }
   );
 

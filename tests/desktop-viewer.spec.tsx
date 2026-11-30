@@ -88,6 +88,8 @@ function setupMockApi(filterImpl?: C4AtlasDesktopApi["filterElements"]): C4Atlas
     }),
     loadModel: vi.fn(),
     saveModel: vi.fn(),
+    runExport: vi.fn(),
+    toggleMcp: vi.fn(),
     queryDependencies: vi.fn(),
     filterElements:
       filterImpl ??
