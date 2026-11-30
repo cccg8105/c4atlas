@@ -11,8 +11,8 @@
 
 ## Estado Operativo del Proyecto
 
-- **Version Actual:** `v1.4.0`
-- **Milestone Activo:** `v1.5.0`
+- **Version Actual:** `v1.5.0`
+- **Milestone Activo:** `v1.6.0`
 - **Esquema de Versionamiento Activo:** `SemVer 2.0.0` (ver [`versioning-strategy.md`](./versioning-strategy.md))
 
 ---
@@ -28,11 +28,8 @@
 
 ---
 
-## Resumen del Milestone Activo (`v1.5.0`)
+## Resumen del Milestone Activo (`v1.6.0`)
 
 <!-- SYNC:BACKLOG_TABLE:START -->
-| ID Requerimiento | Titulo | Impacto | Prioridad | Estado | Ref. Funcional | Ref. Tecnica |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`REQ-DESK-EXPORT-002`](pending.md#req-desk-export-002-compilador-a-sitio-web-estatico-interactivo-pages) | Compilador a Sitio Web Estatico Interactivo (Pages) | `MINOR` | `P2` | Pendiente | `docs/functional/user-flows/UF-DESKTOP-03-exportacion-y-privacidad-ui.md`, `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md` | `docs/technical/tech-stack.md` |
-| [`REQ-DESK-RELEASE-001`](pending.md#req-desk-release-001-empaquetado-nativo-multi-so-firma-y-auto-updater) | Empaquetado Nativo Multi-SO, Firma y Auto-Updater | `MINOR` | `P2` | Pendiente | `N/A` | `docs/technical/packaging-and-release.md` |
+_Sin requerimientos pendientes en el milestone actual._
 <!-- SYNC:BACKLOG_TABLE:END -->
