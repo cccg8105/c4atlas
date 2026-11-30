@@ -5,15 +5,22 @@ import {
   Code2,
   Download,
   FolderOpen,
+  FolderPlus,
+  Layers,
   Moon,
   PanelLeft,
   PanelRight,
+  Plus,
   Save,
   Sun
 } from "lucide-react";
 import type {
   C4Element,
+  C4ElementType,
   C4Model,
+  C4Relation,
+  C4View,
+  C4ViewType,
   DynamicSequenceDTO
 } from "@c4atlas/core";
 import type { DependencyDirection } from "@c4atlas/index";
@@ -78,6 +85,70 @@ function serializeForEditor(model: C4Model, format: "yaml" | "json"): string {
   return yaml.dump(model, { sortKeys: true, lineWidth: 120, noRefs: true });
 }
 
+function slugifyLocal(raw: string, fallback: string): string {
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return normalized.length > 0 ? normalized : fallback;
+}
+
+function nextUniqueId(base: string, existingIds: ReadonlySet<string>): string {
+  if (!existingIds.has(base)) return base;
+  let suffix = 2;
+  while (existingIds.has(`${base}-${suffix}`)) {
+    suffix += 1;
+  }
+  return `${base}-${suffix}`;
+}
+
+interface CascadeRemovalPreview {
+  target: C4Element;
+  descendants: C4Element[];
+  affectedViews: C4View[];
+  affectedRelationIds: string[];
+}
+
+function collectCascadePreview(
+  model: C4Model,
+  elementId: string
+): CascadeRemovalPreview | null {
+  const target = model.elements.find((el) => el.id === elementId);
+  if (!target) return null;
+
+  const childrenByParent = new Map<string, string[]>();
+  for (const el of model.elements) {
+    if (!el.parentId) continue;
+    const list = childrenByParent.get(el.parentId) ?? [];
+    list.push(el.id);
+    childrenByParent.set(el.parentId, list);
+  }
+
+  const subtreeSet = new Set<string>();
+  const queue = [elementId];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    if (subtreeSet.has(current)) continue;
+    subtreeSet.add(current);
+    for (const childId of childrenByParent.get(current) ?? []) {
+      if (!subtreeSet.has(childId)) queue.push(childId);
+    }
+  }
+
+  const descendants = model.elements.filter(
+    (el) => el.id !== elementId && subtreeSet.has(el.id)
+  );
+  const affectedViews = model.views.filter(
+    (v) => v.scopeElementId !== undefined && subtreeSet.has(v.scopeElementId)
+  );
+  const affectedRelationIds = model.relations
+    .filter((rel) => subtreeSet.has(rel.sourceId) || subtreeSet.has(rel.targetId))
+    .map((rel) => rel.id);
+
+  return { target, descendants, affectedViews, affectedRelationIds };
+}
+
 function localFallbackFilter(model: C4Model, filters: ActiveFilters): Set<string> {
   const q = filters.query.trim().toLowerCase();
   return new Set(
@@ -140,8 +211,36 @@ export function App() {
     commandHint: ""
   });
 
+  const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
+  const [newProjectName, setNewProjectName] = useState("Mi Sistema");
+  const [showNewRelationDialog, setShowNewRelationDialog] = useState(false);
+  const [newRelSourceId, setNewRelSourceId] = useState("");
+  const [newRelTargetId, setNewRelTargetId] = useState("");
+  const [newRelDescription, setNewRelDescription] = useState("Usa");
+  const [showNewViewDialog, setShowNewViewDialog] = useState(false);
+  const [newViewType, setNewViewType] = useState<C4ViewType>("context");
+  const [newViewTitle, setNewViewTitle] = useState("");
+  const [newViewScopeId, setNewViewScopeId] = useState("");
+  const [pendingCascadeDelete, setPendingCascadeDelete] =
+    useState<CascadeRemovalPreview | null>(null);
+
   const activeModel = editor.draftModel ?? repo?.model ?? null;
   const activeFormat: "yaml" | "json" = repo?.filePath.endsWith(".json") ? "json" : "yaml";
+
+  const activeLevel: C4ViewType = useMemo(() => {
+    if (activeDynamicViewId) return "dynamic";
+    if (scopeStack.length === 0 || !activeModel) return "context";
+    const currentId = scopeStack[scopeStack.length - 1]?.elementId;
+    const scopeEl = activeModel.elements.find((el) => el.id === currentId);
+    if (!scopeEl) return "context";
+    if (scopeEl.type === "SoftwareSystem") return "container";
+    if (scopeEl.type === "Container") return "component";
+    if (scopeEl.type === "DeploymentNode") return "deployment";
+    return "context";
+  }, [activeDynamicViewId, scopeStack, activeModel]);
+
+  const currentScopeElementId =
+    scopeStack.length > 0 ? scopeStack[scopeStack.length - 1]?.elementId : undefined;
 
   const selectedElement = useMemo(() => {
     if (!activeModel || !selectedElementId) return null;
@@ -433,6 +532,35 @@ export function App() {
     }
   };
 
+  const handleCreateProject = async () => {
+    setErrorMessage(null);
+    const trimmedName = newProjectName.trim() || "Mi Sistema";
+    if (!window.c4atlasApi?.createProject) {
+      setErrorMessage("Puente IPC de creacion de proyecto no disponible en este entorno");
+      return;
+    }
+    try {
+      const created = await window.c4atlasApi.createProject(trimmedName);
+      if (created) {
+        setShowNewProjectDialog(false);
+        setRepo(created);
+        const fmt: "yaml" | "json" = created.filePath.endsWith(".json") ? "json" : "yaml";
+        dispatchEditor({
+          type: "LOAD_SUCCESS",
+          model: created.model,
+          text: serializeForEditor(created.model, fmt)
+        });
+        setScopeStack([]);
+        setFilters(EMPTY_FILTERS);
+        setSelectedElementId(created.model.elements[0]?.id ?? null);
+        setActiveDynamicViewId("");
+        setActiveImpact(null);
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : String(error));
+    }
+  };
+
   const handleUpdateElement = useCallback(
     (updated: C4Element) => {
       if (!activeModel) return;
@@ -449,42 +577,146 @@ export function App() {
     [activeModel, activeFormat]
   );
 
+  const handleAddElementByType = useCallback(
+    (type: C4ElementType = "SoftwareSystem") => {
+      if (!activeModel) return;
+      const existingIds = new Set(activeModel.elements.map((e) => e.id));
+      const defaultLabels: Record<C4ElementType, string> = {
+        Person: "Nueva Persona",
+        SoftwareSystem: "Nuevo Sistema",
+        Container: "Nuevo Contenedor",
+        Component: "Nuevo Componente",
+        DeploymentNode: "Nuevo Nodo"
+      };
+      const defaultName = defaultLabels[type];
+      const newId = nextUniqueId(slugifyLocal(defaultName, type.toLowerCase()), existingIds);
+      const parentId =
+        type === "Container" || type === "Component" ? currentScopeElementId : undefined;
+      const newEl: C4Element = {
+        id: newId,
+        type,
+        name: defaultName,
+        parentId,
+        tags: [],
+        external: false,
+        sensitivity: "internal"
+      };
+      const nextModel: C4Model = {
+        ...activeModel,
+        elements: [...activeModel.elements, newEl]
+      };
+      setSelectedElementId(newId);
+      dispatchEditor({
+        type: "EDIT_MODEL",
+        model: nextModel,
+        text: serializeForEditor(nextModel, activeFormat)
+      });
+    },
+    [activeModel, activeFormat, currentScopeElementId]
+  );
+
   const handleAddElement = useCallback(() => {
-    if (!activeModel) return;
-    const newId = `element_${Date.now()}`;
-    const newEl: C4Element = {
+    const defaultByLevel: Record<C4ViewType, C4ElementType> = {
+      context: "SoftwareSystem",
+      container: "Container",
+      component: "Component",
+      deployment: "DeploymentNode",
+      dynamic: "SoftwareSystem"
+    };
+    handleAddElementByType(defaultByLevel[activeLevel]);
+  }, [activeLevel, handleAddElementByType]);
+
+  const handleCreateRelation = useCallback(() => {
+    if (!activeModel || !newRelSourceId || !newRelTargetId || !newRelDescription.trim()) {
+      return;
+    }
+    const existingIds = new Set(activeModel.relations.map((r) => r.id));
+    const newId = nextUniqueId(
+      slugifyLocal(`${newRelSourceId}-to-${newRelTargetId}`, "rel"),
+      existingIds
+    );
+    const newRel: C4Relation = {
       id: newId,
-      type: "SoftwareSystem",
-      name: "Nuevo Elemento",
+      sourceId: newRelSourceId,
+      targetId: newRelTargetId,
+      description: newRelDescription.trim(),
       tags: [],
-      external: false,
       sensitivity: "internal"
     };
     const nextModel: C4Model = {
       ...activeModel,
-      elements: [...activeModel.elements, newEl]
+      relations: [...activeModel.relations, newRel]
     };
-    setSelectedElementId(newId);
+    setShowNewRelationDialog(false);
     dispatchEditor({
       type: "EDIT_MODEL",
       model: nextModel,
       text: serializeForEditor(nextModel, activeFormat)
     });
-  }, [activeModel, activeFormat]);
+  }, [activeModel, activeFormat, newRelDescription, newRelSourceId, newRelTargetId]);
 
-  const handleDeleteElement = useCallback(
-    (elementId: string) => {
+  const handleCreateView = useCallback(() => {
+    if (!activeModel || !newViewTitle.trim()) return;
+    const existingIds = new Set(activeModel.views.map((v) => v.id));
+    const viewId = nextUniqueId(
+      slugifyLocal(`${newViewType}-${newViewTitle}`, "view"),
+      existingIds
+    );
+    const createdView: C4View = {
+      id: viewId,
+      title: newViewTitle.trim(),
+      type: newViewType,
+      scopeElementId: newViewScopeId || undefined,
+      includeTags: [],
+      excludeTags: [],
+      steps: []
+    };
+    const nextModel: C4Model = {
+      ...activeModel,
+      views: [...activeModel.views, createdView]
+    };
+    setShowNewViewDialog(false);
+    setNewViewTitle("");
+    dispatchEditor({
+      type: "EDIT_MODEL",
+      model: nextModel,
+      text: serializeForEditor(nextModel, activeFormat)
+    });
+
+    if (newViewType === "dynamic") {
+      setActiveDynamicViewId(viewId);
+    } else if (newViewScopeId) {
+      const targetScope = activeModel.elements.find((el) => el.id === newViewScopeId);
+      if (targetScope) {
+        setActiveDynamicViewId("");
+        setScopeStack([{ elementId: targetScope.id, label: targetScope.name }]);
+      }
+    } else {
+      setActiveDynamicViewId("");
+      setScopeStack([]);
+    }
+  }, [activeModel, activeFormat, newViewScopeId, newViewTitle, newViewType]);
+
+  const applyCascadeDeletion = useCallback(
+    (preview: CascadeRemovalPreview) => {
       if (!activeModel) return;
+      const removedElementSet = new Set<string>([
+        preview.target.id,
+        ...preview.descendants.map((d) => d.id)
+      ]);
+      const removedViewSet = new Set<string>(preview.affectedViews.map((v) => v.id));
+      const removedRelSet = new Set<string>(preview.affectedRelationIds);
+
       const nextModel: C4Model = {
         ...activeModel,
-        elements: activeModel.elements.filter((el) => el.id !== elementId),
-        relations: activeModel.relations.filter(
-          (r) => r.sourceId !== elementId && r.targetId !== elementId
-        )
+        elements: activeModel.elements.filter((el) => !removedElementSet.has(el.id)),
+        relations: activeModel.relations.filter((r) => !removedRelSet.has(r.id)),
+        views: activeModel.views.filter((v) => !removedViewSet.has(v.id))
       };
-      if (selectedElementId === elementId) {
+      if (selectedElementId && removedElementSet.has(selectedElementId)) {
         setSelectedElementId(null);
       }
+      setPendingCascadeDelete(null);
       dispatchEditor({
         type: "EDIT_MODEL",
         model: nextModel,
@@ -492,6 +724,22 @@ export function App() {
       });
     },
     [activeModel, activeFormat, selectedElementId]
+  );
+
+  const handleDeleteElement = useCallback(
+    (elementId: string) => {
+      if (!activeModel) return;
+      const preview = collectCascadePreview(activeModel, elementId);
+      if (!preview) return;
+
+      if (preview.descendants.length > 0 || preview.affectedViews.length > 0) {
+        setPendingCascadeDelete(preview);
+        return;
+      }
+
+      applyCascadeDeletion(preview);
+    },
+    [activeModel, applyCascadeDeletion]
   );
 
   const handleCodeChange = useCallback(
@@ -559,13 +807,54 @@ export function App() {
     []
   );
 
-  const handleDrillDown = useCallback((element: C4Element) => {
-    setFilters(EMPTY_FILTERS);
-    setActiveDynamicViewId("");
-    setActiveImpact(null);
-    setSelectedElementId(element.id);
-    setScopeStack((prev) => [...prev, { elementId: element.id, label: element.name }]);
-  }, []);
+  const handleDrillDown = useCallback(
+    (element: C4Element) => {
+      if (
+        activeModel &&
+        (element.type === "SoftwareSystem" || element.type === "Container")
+      ) {
+        const expectedType: C4ViewType =
+          element.type === "SoftwareSystem" ? "container" : "component";
+        const hasChildView = activeModel.views.some(
+          (v) => v.type === expectedType && v.scopeElementId === element.id
+        );
+        if (!hasChildView) {
+          const existingIds = new Set(activeModel.views.map((v) => v.id));
+          const viewId = nextUniqueId(
+            slugifyLocal(`${expectedType}-${element.id}`, "view"),
+            existingIds
+          );
+          const label = expectedType === "container" ? "Contenedores" : "Componentes";
+          const nextModel: C4Model = {
+            ...activeModel,
+            views: [
+              ...activeModel.views,
+              {
+                id: viewId,
+                title: `${label} - ${element.name}`,
+                type: expectedType,
+                scopeElementId: element.id,
+                includeTags: [],
+                excludeTags: [],
+                steps: []
+              }
+            ]
+          };
+          dispatchEditor({
+            type: "EDIT_MODEL",
+            model: nextModel,
+            text: serializeForEditor(nextModel, activeFormat)
+          });
+        }
+      }
+      setFilters(EMPTY_FILTERS);
+      setActiveDynamicViewId("");
+      setActiveImpact(null);
+      setSelectedElementId(element.id);
+      setScopeStack((prev) => [...prev, { elementId: element.id, label: element.name }]);
+    },
+    [activeFormat, activeModel]
+  );
 
   const handleNavigateUp = useCallback(() => {
     setScopeStack((prev) => prev.slice(0, -1));
@@ -593,6 +882,15 @@ export function App() {
           >
             <FolderOpen size={14} />
             <span>Abrir Repositorio</span>
+          </button>
+          <button
+            type="button"
+            className="c4-btn"
+            aria-label="Nuevo Proyecto / Diagrama"
+            onClick={() => setShowNewProjectDialog(true)}
+          >
+            <FolderPlus size={14} />
+            <span>Nuevo Proyecto / Diagrama</span>
           </button>
           <span style={{ fontWeight: 600 }}>
             {activeModel ? activeModel.projectName : "C4Atlas"}
@@ -730,14 +1028,112 @@ export function App() {
         />
 
         {activeModel ? (
-          <FilterBar
-            filters={filters}
-            availableTags={filterFacets.tags}
-            availableTechnologies={filterFacets.technologies}
-            availableTeams={filterFacets.teams}
-            onChange={setFilters}
-            onClear={handleClearFilters}
-          />
+          <>
+            <div
+              className="c4-topbar-group"
+              role="toolbar"
+              aria-label="Creacion contextual C4"
+            >
+              {activeLevel === "context" ? (
+                <>
+                  <button
+                    type="button"
+                    className="c4-btn"
+                    onClick={() => handleAddElementByType("Person")}
+                  >
+                    <Plus size={13} />
+                    <span>Persona</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="c4-btn"
+                    onClick={() => handleAddElementByType("SoftwareSystem")}
+                  >
+                    <Plus size={13} />
+                    <span>Sistema</span>
+                  </button>
+                </>
+              ) : null}
+
+              {activeLevel === "container" ? (
+                <button
+                  type="button"
+                  className="c4-btn"
+                  onClick={() => handleAddElementByType("Container")}
+                >
+                  <Plus size={13} />
+                  <span>Contenedor</span>
+                </button>
+              ) : null}
+
+              {activeLevel === "component" ? (
+                <button
+                  type="button"
+                  className="c4-btn"
+                  onClick={() => handleAddElementByType("Component")}
+                >
+                  <Plus size={13} />
+                  <span>Componente</span>
+                </button>
+              ) : null}
+
+              {activeLevel === "deployment" ? (
+                <button
+                  type="button"
+                  className="c4-btn"
+                  onClick={() => handleAddElementByType("DeploymentNode")}
+                >
+                  <Plus size={13} />
+                  <span>Nodo Despliegue</span>
+                </button>
+              ) : null}
+
+              {activeModel.elements.length >= 2 ? (
+                <button
+                  type="button"
+                  className="c4-btn"
+                  onClick={() => {
+                    setNewRelSourceId(
+                      selectedElementId ?? activeModel.elements[0]?.id ?? ""
+                    );
+                    setNewRelTargetId(
+                      activeModel.elements.find((e) => e.id !== selectedElementId)?.id ??
+                        activeModel.elements[1]?.id ??
+                        ""
+                    );
+                    setNewRelDescription("Usa");
+                    setShowNewRelationDialog(true);
+                  }}
+                >
+                  <Plus size={13} />
+                  <span>Relacion</span>
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                className="c4-btn"
+                onClick={() => {
+                  setNewViewType(activeLevel);
+                  setNewViewTitle("");
+                  setNewViewScopeId(currentScopeElementId ?? "");
+                  setShowNewViewDialog(true);
+                }}
+              >
+                <Layers size={13} />
+                <span>+ Nueva Vista</span>
+              </button>
+            </div>
+
+            <FilterBar
+              filters={filters}
+              availableTags={filterFacets.tags}
+              availableTechnologies={filterFacets.technologies}
+              availableTeams={filterFacets.teams}
+              onChange={setFilters}
+              onClear={handleClearFilters}
+            />
+          </>
         ) : (
           <span style={{ color: "var(--text-muted)", fontSize: 12 }}>Sin modelo cargado</span>
         )}
@@ -791,15 +1187,24 @@ export function App() {
             <div className="c4-empty-card">
               <h2 style={{ marginTop: 0, fontSize: 16 }}>Bienvenido a C4Atlas</h2>
               <p style={{ color: "var(--text-muted)" }}>
-                Selecciona un repositorio local para visualizar su arquitectura C4.
+                Selecciona un repositorio local o crea un diagrama nuevo desde cero.
               </p>
-              <button
-                type="button"
-                className="c4-btn c4-btn-primary"
-                onClick={() => void handleOpenRepository()}
-              >
-                Abrir Repositorio
-              </button>
+              <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+                <button
+                  type="button"
+                  className="c4-btn c4-btn-primary"
+                  onClick={() => void handleOpenRepository()}
+                >
+                  Abrir Repositorio
+                </button>
+                <button
+                  type="button"
+                  className="c4-btn"
+                  onClick={() => setShowNewProjectDialog(true)}
+                >
+                  Nuevo Proyecto / Diagrama
+                </button>
+              </div>
             </div>
           )}
 
@@ -829,6 +1234,7 @@ export function App() {
         {showInspector ? (
           <ElementInspector
             selectedElement={selectedElement}
+            availableParents={activeModel?.elements ?? []}
             activeImpact={activeImpact}
             isAnalyzingImpact={isAnalyzingImpact}
             disabled={editor.uiState === "Submitting" || !activeModel}
@@ -891,6 +1297,221 @@ export function App() {
           onToggleMcp={(enable) => void handleToggleMcp(enable)}
           onClose={() => setShowExportDialog(false)}
         />
+      ) : null}
+
+      {showNewProjectDialog ? (
+        <div className="c4-modal-backdrop" role="dialog" aria-label="Nuevo Proyecto C4">
+          <div className="c4-modal-card">
+            <strong>Nuevo Proyecto / Diagrama</strong>
+            <div className="c4-field">
+              <label htmlFor="new-project-name">Nombre del proyecto</label>
+              <input
+                id="new-project-name"
+                type="text"
+                className="c4-field-input"
+                value={newProjectName}
+                onChange={(e) => setNewProjectName(e.target.value)}
+              />
+            </div>
+            <div className="c4-modal-actions">
+              <button
+                type="button"
+                className="c4-btn"
+                onClick={() => setShowNewProjectDialog(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="c4-btn c4-btn-primary"
+                onClick={() => void handleCreateProject()}
+              >
+                Seleccionar carpeta y crear
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {showNewRelationDialog && activeModel ? (
+        <div className="c4-modal-backdrop" role="dialog" aria-label="Nueva Relacion C4">
+          <div className="c4-modal-card">
+            <strong>Nueva Relacion</strong>
+            <div className="c4-field">
+              <label htmlFor="new-rel-source">Origen</label>
+              <select
+                id="new-rel-source"
+                className="c4-select"
+                value={newRelSourceId}
+                onChange={(e) => setNewRelSourceId(e.target.value)}
+              >
+                {activeModel.elements.map((el) => (
+                  <option key={el.id} value={el.id}>
+                    {el.name} ({el.type})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="c4-field">
+              <label htmlFor="new-rel-target">Destino</label>
+              <select
+                id="new-rel-target"
+                className="c4-select"
+                value={newRelTargetId}
+                onChange={(e) => setNewRelTargetId(e.target.value)}
+              >
+                {activeModel.elements.map((el) => (
+                  <option key={el.id} value={el.id}>
+                    {el.name} ({el.type})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="c4-field">
+              <label htmlFor="new-rel-desc">Descripcion</label>
+              <input
+                id="new-rel-desc"
+                type="text"
+                className="c4-field-input"
+                value={newRelDescription}
+                onChange={(e) => setNewRelDescription(e.target.value)}
+              />
+            </div>
+            <div className="c4-modal-actions">
+              <button
+                type="button"
+                className="c4-btn"
+                onClick={() => setShowNewRelationDialog(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="c4-btn c4-btn-primary"
+                disabled={!newRelSourceId || !newRelTargetId || !newRelDescription.trim()}
+                onClick={handleCreateRelation}
+              >
+                Crear relacion
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {showNewViewDialog && activeModel ? (
+        <div className="c4-modal-backdrop" role="dialog" aria-label="Nueva Vista C4">
+          <div className="c4-modal-card">
+            <strong>Nueva Vista C4</strong>
+            <div className="c4-field">
+              <label htmlFor="new-view-type">Nivel / Tipo</label>
+              <select
+                id="new-view-type"
+                className="c4-select"
+                value={newViewType}
+                onChange={(e) => setNewViewType(e.target.value as C4ViewType)}
+              >
+                <option value="context">Contexto (context)</option>
+                <option value="container">Contenedor (container)</option>
+                <option value="component">Componente (component)</option>
+                <option value="dynamic">Flujo Dinamico (dynamic)</option>
+                <option value="deployment">Despliegue (deployment)</option>
+              </select>
+            </div>
+            <div className="c4-field">
+              <label htmlFor="new-view-title">Titulo de la vista</label>
+              <input
+                id="new-view-title"
+                type="text"
+                className="c4-field-input"
+                value={newViewTitle}
+                onChange={(e) => setNewViewTitle(e.target.value)}
+              />
+            </div>
+            <div className="c4-field">
+              <label htmlFor="new-view-scope">Elemento alcance (opcional)</label>
+              <select
+                id="new-view-scope"
+                className="c4-select"
+                value={newViewScopeId}
+                onChange={(e) => setNewViewScopeId(e.target.value)}
+              >
+                <option value="">Global / Sin scope</option>
+                {activeModel.elements
+                  .filter(
+                    (el) => el.type === "SoftwareSystem" || el.type === "Container"
+                  )
+                  .map((el) => (
+                    <option key={el.id} value={el.id}>
+                      {el.name} ({el.type})
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div className="c4-modal-actions">
+              <button
+                type="button"
+                className="c4-btn"
+                onClick={() => setShowNewViewDialog(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="c4-btn c4-btn-primary"
+                disabled={!newViewTitle.trim()}
+                onClick={handleCreateView}
+              >
+                Crear vista
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {pendingCascadeDelete ? (
+        <div
+          className="c4-modal-backdrop"
+          role="dialog"
+          aria-label="Confirmar eliminacion en cascada"
+        >
+          <div className="c4-modal-card">
+            <strong>Confirmar eliminacion de {pendingCascadeDelete.target.name}</strong>
+            <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)" }}>
+              Esta accion tambien eliminara los siguientes componentes hijos y vistas asociadas:
+            </p>
+            {pendingCascadeDelete.descendants.length > 0 ? (
+              <ul style={{ margin: "4px 0", paddingLeft: 18, fontSize: 12 }}>
+                {pendingCascadeDelete.descendants.map((child) => (
+                  <li key={child.id}>
+                    {child.name} ({child.type})
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {pendingCascadeDelete.affectedViews.length > 0 ? (
+              <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)" }}>
+                Vistas afectadas:{" "}
+                {pendingCascadeDelete.affectedViews.map((v) => v.title).join(", ")}
+              </p>
+            ) : null}
+            <div className="c4-modal-actions">
+              <button
+                type="button"
+                className="c4-btn"
+                onClick={() => setPendingCascadeDelete(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="c4-btn c4-btn-danger"
+                onClick={() => applyCascadeDeletion(pendingCascadeDelete)}
+              >
+                Confirmar eliminacion
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
 
       <footer className="c4-statusbar">

@@ -150,7 +150,11 @@ export function C4Canvas({
         onPaneClick={() => onSelectElement(null)}
         onNodeClick={(_event, node) => onSelectElement(node.data.element)}
         onNodeDoubleClick={(_event, node) => {
-          if (node.data.hasChildren) {
+          if (
+            node.data.hasChildren ||
+            node.data.element.type === "SoftwareSystem" ||
+            node.data.element.type === "Container"
+          ) {
             onDrillDown(node.data.element);
           }
         }}

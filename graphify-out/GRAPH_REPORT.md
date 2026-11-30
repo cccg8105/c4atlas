@@ -1,17 +1,17 @@
 # Graph Report - c4atlas  (2026-11-29)
 
 ## Corpus Check
-- 116 files · ~52,435 words
+- 121 files · ~58,706 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 5)
 
 ## Summary
-- 659 nodes · 1281 edges · 38 communities (25 shown, 13 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.88)
+- 716 nodes · 1466 edges · 45 communities (32 shown, 13 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 54 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dac771d1`
+- Built from commit: `cfdfbb79`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,6 +20,7 @@
 - index/src/index.ts
 - desktop-flows-impact.spec.tsx
 - UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation
+- elk-layout.ts
 - Root Package Configuration
 - CLI Package Manifest
 - Core Package Manifest
@@ -46,36 +47,42 @@
 - Preserve Draft On Error
 - Optimistic Failure Rollback
 - mcp/tsconfig.json
+- UF-DESKTOP-04: Creacion Manual de Diagramas, Elementos y Niveles C4
+- ElementInspector.tsx
+- desktop-hybrid-editor.spec.tsx
+- CodeSidePanel.tsx
 - desktop/package.json
+- ref_react
 - core/src/index.ts
+- ExportAndPrivacyDialog.tsx
 - compilerOptions
 - App.tsx
 - tsconfig.main.json
 - Reglas Operativas del Proyecto — C4Atlas
 
 ## God Nodes (most connected - your core abstractions)
-1. `C4Model` - 30 edges
-2. `parseC4ModelSchema()` - 26 edges
-3. `App()` - 23 edges
-4. `C4Element` - 20 edges
-5. `loadC4Model()` - 19 edges
+1. `C4Model` - 38 edges
+2. `parseC4ModelSchema()` - 34 edges
+3. `App()` - 27 edges
+4. `C4Element` - 23 edges
+5. `loadC4Model()` - 20 edges
 6. `C4GraphIndex` - 19 edges
-7. `saveC4Model()` - 16 edges
-8. `vitest` - 15 edges
+7. `saveC4Model()` - 18 edges
+8. `vitest` - 17 edges
 9. `C4McpToolService` - 15 edges
-10. `C4AtlasDesktopApi` - 13 edges
+10. `C4AtlasDesktopApi` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Module: export` --semantically_similar_to--> `C4 Export (SVG, PNG, Mermaid, Static Site, AI/RAG)`  [INFERRED] [semantically similar]
-  .spec/config.yaml → README.md
-- `Module: cli` --semantically_similar_to--> `c4atlas CLI`  [INFERRED] [semantically similar]
-  .spec/config.yaml → README.md
-- `Module: mcp` --semantically_similar_to--> `MCP Read-Only Server with Sensitivity Redaction`  [INFERRED] [semantically similar]
-  .spec/config.yaml → README.md
-- `EditorState` --references--> `C4Model`  [EXTRACTED]
-  apps/desktop/src/renderer/state/editor-fsm.ts → packages/core/src/schema.ts
-- `createExportUiModel()` --calls--> `parseC4ModelSchema()`  [EXTRACTED]
-  tests/desktop-export-mcp-ui.spec.tsx → packages/core/src/schema.ts
+- `6. Accesibilidad Nativa y Geometria` --references--> `CodeSidePanel()`  [INFERRED]
+  docs/functional/user-flows/UF-DESKTOP-04-creacion-manual-diagramas.md → apps/desktop/src/renderer/components/CodeSidePanel.tsx
+- `Salidas Visuales y Efectos:` --references--> `CodeSidePanel()`  [INFERRED]
+  docs/functional/user-flows/UF-DESKTOP-04-creacion-manual-diagramas.md → apps/desktop/src/renderer/components/CodeSidePanel.tsx
+- `Eventos / Entradas del Usuario:` --references--> `ElementInspector()`  [INFERRED]
+  docs/functional/user-flows/UF-DESKTOP-04-creacion-manual-diagramas.md → apps/desktop/src/renderer/components/ElementInspector.tsx
+- `5. Efectos Secundarios Locales` --references--> `initRepositoryModel()`  [INFERRED]
+  docs/functional/use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md → packages/core/src/manual-model.ts
+- `Output Esperado:` --references--> `removeElement()`  [INFERRED]
+  docs/functional/use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md → packages/core/src/manual-model.ts
 
 ## Import Cycles
 - None detected.
@@ -88,23 +95,27 @@
 - **v1.2.0 Milestone Requirements (Export & MCP)** — docs_backlog_pending_req_desk_export_001, docs_backlog_pending_req_desk_mcp_001, docs_backlog_pending_req_desk_mcp_002 [EXTRACTED 1.00]
 - **desktop-spec Spec-Driven Governance Loop** — gemini_rules_desktop_spec_two_speed_gatekeeper, gemini_skills_desktop_spec_skill_orchestrator, gemini_skills_desktop_testing_verification_pyramid, github_workflows_desktop_spec_check_ci_workflow, spec_templates_functional_boundary_guidelines_uf_uc_boundary [INFERRED 0.95]
 
-## Communities (38 total, 13 thin omitted)
+## Communities (45 total, 13 thin omitted)
 
 ### Community 0 - "export/src/index.ts"
-Cohesion: 0.12
-Nodes (30): C4Element, C4Relation, C4View, ExportResultDTO, exportViews(), ExportViewsOptions, writeAtomicFile(), exportViewToMermaid() (+22 more)
+Cohesion: 0.11
+Nodes (32): CascadeRemovalPreview, ElementRemovalPreview, C4Element, C4Relation, C4View, ExportResultDTO, exportViews(), ExportViewsOptions (+24 more)
 
 ### Community 1 - "index/src/index.ts"
-Cohesion: 0.10
-Nodes (32): createMainWindow(), __dirname, gotSingleInstanceLock, graphIndex, registerIpcHandlers(), resolveOsTheme(), getMainWindowOptions(), loadAndIndexRepository() (+24 more)
+Cohesion: 0.09
+Nodes (39): createMainWindow(), __dirname, gotSingleInstanceLock, graphIndex, registerIpcHandlers(), resolveOsTheme(), createAndIndexRepository(), getMainWindowOptions() (+31 more)
 
 ### Community 2 - "desktop-flows-impact.spec.tsx"
-Cohesion: 0.12
-Nodes (6): @testing-library/react, createExportUiModel(), createFlowAndImpactModel(), setupMockApi(), createViewerModel(), setupMockApi()
+Cohesion: 0.09
+Nodes (7): @testing-library/react, createExportUiModel(), createFlowAndImpactModel(), setupMockApi(), createBaseModel(), createViewerModel(), setupMockApi()
 
 ### Community 3 - "UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation"
 Cohesion: 0.08
 Nodes (31): REQ-DESK-CLI-001: Base CLI for Terminal & CI/CD Validation, REQ-DESK-CORE-001: Monorepo Initialization & Base C4 Schema, REQ-DESK-CORE-002: C4 Integrity Validation & Dynamic Views, REQ-DESK-INDEX-001: Embedded LadybugDB Indexing & Cypher Queries, REQ-DESK-DESKTOP-001: Electron Shell, Secure IPC & C4 Theme System, REQ-DESK-DESKTOP-002: Interactive C4 Viewer (React Flow + ELK.js), REQ-DESK-DESKTOP-003: Dynamic Flow Player & Visual Impact Analysis, REQ-DESK-DESKTOP-004: Bidirectional Hybrid Editing (Canvas + Monaco) (+23 more)
+
+### Community 4 - "elk-layout.ts"
+Cohesion: 0.17
+Nodes (10): BreadcrumbNavProps, C4CanvasProps, C4NodeRenderer(), ExtendedC4NodeData, getNodeClassName(), nodeTypes, C4NodeData, ScopeEntry (+2 more)
 
 ### Community 5 - "Root Package Configuration"
 Cohesion: 0.05
@@ -127,8 +138,8 @@ Cohesion: 0.11
 Nodes (17): dependencies, @c4atlas/core, elkjs, @resvg/resvg-js, exports, @c4atlas/core, elkjs, main (+9 more)
 
 ### Community 10 - "rag-exporter.ts"
-Cohesion: 0.10
-Nodes (32): McpCommandOptions, resolveDefaultModelFile(), runMcpCommand(), C4ElementType, exportRagFiles(), ExportRagFilesOptions, ExportRagFilesResult, exportToLlmJson() (+24 more)
+Cohesion: 0.07
+Nodes (41): defaultIO, ExportCommandOptions, ExportIO, RAG_FORMATS, resolveDefaultModelFile(), runExportCommand(), VISUAL_FORMATS, McpCommandOptions (+33 more)
 
 ### Community 11 - "Index Package Manifest"
 Cohesion: 0.12
@@ -166,21 +177,45 @@ Nodes (19): dependencies, @c4atlas/core, @c4atlas/index, @modelcontextprotocol/s
 Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
+### Community 33 - "UF-DESKTOP-04: Creacion Manual de Diagramas, Elementos y Niveles C4"
+Cohesion: 0.20
+Nodes (11): ElementInspector(), 1. Contexto, Ventana y Precondiciones, 2. Diagrama del Flujo de Interaccion y FSM (Mermaid), 3. Entradas de Usuario y Salidas Visuales, 4. Matriz de Estados de Interfaz y Casos Borde, 5. Invariantes de UI / Contratos (`ocl-ui`), 6. Accesibilidad Nativa y Geometria, Eventos / Entradas del Usuario: (+3 more)
+
+### Community 34 - "ElementInspector.tsx"
+Cohesion: 0.33
+Nodes (9): ELEMENT_TYPES, ElementInspectorProps, SENSITIVITY_LEVELS, ImpactBannerProps, ImpactControls(), ImpactControlsProps, ImpactState, DependencyDirection (+1 more)
+
+### Community 35 - "desktop-hybrid-editor.spec.tsx"
+Cohesion: 0.22
+Nodes (6): EditorAction, editorReducer(), EditorState, EditorUIState, INITIAL_EDITOR_STATE, createEditableModel()
+
+### Community 36 - "CodeSidePanel.tsx"
+Cohesion: 0.38
+Nodes (6): CodeSidePanel(), CodeSidePanelProps, mapMonacoTheme(), MonacoEditorProps, ResolvedTheme, @monaco-editor/react
+
 ### Community 37 - "desktop/package.json"
 Cohesion: 0.05
 Nodes (42): dependencies, @c4atlas/core, @c4atlas/export, @c4atlas/index, @c4atlas/mcp, elkjs, js-yaml, lucide-react (+34 more)
 
+### Community 38 - "ref_react"
+Cohesion: 0.33
+Nodes (4): DynamicFlowPlayerProps, ActiveFilters, FilterBarProps, DynamicSequenceDTO
+
 ### Community 39 - "core/src/index.ts"
 Cohesion: 0.06
-Nodes (58): defaultIO, ExportCommandOptions, ExportIO, RAG_FORMATS, resolveDefaultModelFile(), runExportCommand(), VISUAL_FORMATS, defaultIO (+50 more)
+Nodes (73): defaultIO, resolveDefaultModelFile(), runValidateCommand(), ValidateCommandOptions, ValidateIO, 1. Contexto, Actores y Precondiciones, 2. Diagrama del Proceso de Negocio (Mermaid), 4. Reglas de Negocio Asociadas (+65 more)
+
+### Community 40 - "ExportAndPrivacyDialog.tsx"
+Cohesion: 0.60
+Nodes (4): ALL_FORMATS, ExportAndPrivacyDialogProps, DesktopExportFormat, McpStatusDTO
 
 ### Community 45 - "compilerOptions"
 Cohesion: 0.20
 Nodes (9): compilerOptions, jsx, lib, module, moduleResolution, noEmit, extends, include (+1 more)
 
 ### Community 47 - "App.tsx"
-Cohesion: 0.06
-Nodes (55): App(), EMPTY_FILTERS, localFallbackFilter(), resolveEffectiveTheme(), serializeForEditor(), BreadcrumbNav(), BreadcrumbNavProps, C4Canvas() (+47 more)
+Cohesion: 0.18
+Nodes (18): App(), collectCascadePreview(), EMPTY_FILTERS, localFallbackFilter(), nextUniqueId(), resolveEffectiveTheme(), serializeForEditor(), slugifyLocal() (+10 more)
 
 ### Community 49 - "tsconfig.main.json"
 Cohesion: 0.29
@@ -192,23 +227,23 @@ Nodes (3): 1. Sincronizacion Obligatoria de Documentacion Tecnica en cada `/plan
 
 ## Knowledge Gaps
 - **74 isolated node(s):** `@c4atlas/core`, `@c4atlas/export`, `@c4atlas/index`, `@c4atlas/mcp`, `../../tsconfig.base.json` (+69 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 313 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 328 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `core/src/index.ts` to `export/src/index.ts`, `desktop-flows-impact.spec.tsx`, `Root Package Configuration`, `rag-exporter.ts`, `App.tsx`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Why does `vitest` connect `core/src/index.ts` to `export/src/index.ts`, `index/src/index.ts`, `desktop-flows-impact.spec.tsx`, `desktop-hybrid-editor.spec.tsx`, `Root Package Configuration`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `C4Model` (e.g. with `1. Contexto, Actores y Precondiciones` and `Inputs Requeridos:`) actually correct?**
+  _`C4Model` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@c4atlas/core`, `@c4atlas/export`, `@c4atlas/index` to the rest of the system?**
   _74 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `export/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11522048364153627 - nodes in this community are weakly interconnected._
-- **Why does `commander` connect `core/src/index.ts` to `CLI Package Manifest`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+  _Cohesion score 0.11336032388663968 - nodes in this community are weakly interconnected._
+- **Why does `C4Model` connect `index/src/index.ts` to `export/src/index.ts`, `desktop-hybrid-editor.spec.tsx`, `elk-layout.ts`, `core/src/index.ts`, `rag-exporter.ts`, `App.tsx`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `index/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0963265306122449 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `App.tsx` to `desktop/package.json`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
-- **Should `desktop-flows-impact.spec.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.12418300653594772 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08700564971751412 - nodes in this community are weakly interconnected._
+- **Why does `commander` connect `rag-exporter.ts` to `CLI Package Manifest`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._

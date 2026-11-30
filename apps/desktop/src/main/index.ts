@@ -10,6 +10,7 @@ import {
 } from "@c4atlas/index";
 import { IPC_CHANNELS, type ResolvedTheme } from "../shared/ipc.js";
 import {
+  createAndIndexRepository,
   getMainWindowOptions,
   loadAndIndexRepository,
   runRepositoryExport,
@@ -67,6 +68,32 @@ function registerIpcHandlers(): void {
     }
     return loadAndIndexRepository(selectedDir, graphIndex);
   });
+
+  ipcMain.handle(
+    IPC_CHANNELS.CREATE_PROJECT_DIALOG,
+    async (_event, projectName: string) => {
+      const targetWindow = mainWindow ?? BrowserWindow.getFocusedWindow();
+      const result = targetWindow
+        ? await dialog.showOpenDialog(targetWindow, {
+            title: "Seleccionar carpeta para nuevo proyecto C4Atlas",
+            properties: ["openDirectory", "createDirectory"]
+          })
+        : await dialog.showOpenDialog({
+            title: "Seleccionar carpeta para nuevo proyecto C4Atlas",
+            properties: ["openDirectory", "createDirectory"]
+          });
+
+      if (result.canceled || result.filePaths.length === 0) {
+        return null;
+      }
+
+      const selectedDir = result.filePaths[0];
+      if (!selectedDir) {
+        return null;
+      }
+      return createAndIndexRepository(selectedDir, projectName, graphIndex);
+    }
+  );
 
   ipcMain.handle(
     IPC_CHANNELS.LOAD_MODEL,

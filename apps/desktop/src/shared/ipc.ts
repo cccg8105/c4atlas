@@ -11,6 +11,7 @@ export type DensityMode = "compact" | "standard" | "comfortable";
 
 export const IPC_CHANNELS = {
   OPEN_REPO_DIALOG: "c4atlas:dialog:openRepo",
+  CREATE_PROJECT_DIALOG: "c4atlas:dialog:createProject",
   LOAD_MODEL: "c4atlas:model:load",
   SAVE_MODEL: "c4atlas:model:save",
   RUN_EXPORT: "c4atlas:export:run",
@@ -50,6 +51,7 @@ export interface McpStatusDTO {
 
 export interface C4AtlasDesktopApi {
   openRepository: () => Promise<LoadedRepositoryDTO | null>;
+  createProject?: (projectName: string) => Promise<LoadedRepositoryDTO | null>;
   loadModel: (projectRoot: string, modelFile?: string) => Promise<LoadedRepositoryDTO>;
   saveModel: (
     projectRoot: string,

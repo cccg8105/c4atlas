@@ -17,6 +17,7 @@
 | `UF-DESKTOP-001` | Edicion Hibrida Visual y Codigo del Modelo C4 | `MainWindow` | `desktop` | Si | Activo | [UF-DESKTOP-01-edicion-hibrida.md](./user-flows/UF-DESKTOP-01-edicion-hibrida.md) |
 | `UF-DESKTOP-002` | Exploracion Interactiva, Filtros y Flujos Dinamicos C4 | `MainWindow` | `desktop` | Si | Activo | [UF-DESKTOP-02-exploracion-interactiva.md](./user-flows/UF-DESKTOP-02-exploracion-interactiva.md) |
 | `UF-DESKTOP-003` | Exportacion, Configuracion de Privacidad y Control MCP desde UI | `ExportAndPrivacyDialog` | `desktop` | Si | Activo | [UF-DESKTOP-03-exportacion-y-privacidad-ui.md](./user-flows/UF-DESKTOP-03-exportacion-y-privacidad-ui.md) |
+| `UF-DESKTOP-004` | Creacion Manual de Diagramas, Elementos y Niveles C4 | `MainWindow` | `desktop` | Si | Activo | [UF-DESKTOP-04-creacion-manual-diagramas.md](./user-flows/UF-DESKTOP-04-creacion-manual-diagramas.md) |
 <!-- SYNC:USER_FLOWS_CATALOG:END -->
 
 ---
@@ -28,6 +29,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `UC-CORE-001` | Gestion, Serializacion Determinista y Validacion del Modelo C4 | `core` | `Arquitecto / Desarrollador | Pipeline CI/CD` | Si | Activo | [UC-CORE-01-modelo-c4-y-validacion.md](./use-cases/UC-CORE-01-modelo-c4-y-validacion.md) |
 | `UC-CORE-002` | Resolucion de Vistas Dinamicas sobre el Modelo C4 | `core` | `Arquitecto / Desarrollador | Lector / Stakeholder` | Si | Activo | [UC-CORE-02-vistas-dinamicas.md](./use-cases/UC-CORE-02-vistas-dinamicas.md) |
+| `UC-CORE-003` | Inicializacion de Proyecto y Edicion Estructural Manual del Modelo y Vistas C4 | `core` | `Arquitecto / Desarrollador` | Si | Activo | [UC-CORE-03-creacion-manual-modelo-y-vistas.md](./use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md) |
 | `UC-EXPORT-001` | Motor de Exportacion Headless (SVG, PNG, Mermaid, HTML y CLI) | `export` | `Arquitecto / Desarrollador | Pipeline CI/CD` | Si | Activo | [UC-EXPORT-01-motor-exportacion.md](./use-cases/UC-EXPORT-01-motor-exportacion.md) |
 | `UC-INDEX-001` | Sincronizacion e Indexacion en LadybugDB | `index` | `Worker en Segundo Plano | Modulo Invocador` | Si | Activo | [UC-INDEX-01-indexacion-ladybugdb.md](./use-cases/UC-INDEX-01-indexacion-ladybugdb.md) |
 | `UC-INDEX-002` | Consultas de Grafo, Filtrado y Analisis de Impacto en Cypher | `index` | `Arquitecto / Desarrollador | Lector / Stakeholder | Modulo Invocador` | Si | Activo | [UC-INDEX-02-consultas-grafo-e-impacto.md](./use-cases/UC-INDEX-02-consultas-grafo-e-impacto.md) |

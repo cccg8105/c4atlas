@@ -3,6 +3,8 @@ import { IPC_CHANNELS, type C4AtlasDesktopApi } from "../shared/ipc.js";
 
 const api: C4AtlasDesktopApi = {
   openRepository: () => ipcRenderer.invoke(IPC_CHANNELS.OPEN_REPO_DIALOG),
+  createProject: (projectName) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CREATE_PROJECT_DIALOG, projectName),
   loadModel: (projectRoot, modelFile) =>
     ipcRenderer.invoke(IPC_CHANNELS.LOAD_MODEL, projectRoot, modelFile),
   saveModel: (projectRoot, model, modelFile) =>

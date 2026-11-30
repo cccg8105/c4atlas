@@ -58,3 +58,26 @@ export type {
   LoadedModelResult,
   SaveModelResult
 } from "./persistence.js";
+
+export {
+  RepositoryAlreadyInitializedError,
+  initRepositoryModel,
+  addElement,
+  addRelation,
+  addView,
+  ensureChildView,
+  previewElementRemoval,
+  removeElement
+} from "./manual-model.js";
+
+export type {
+  InitRepositoryModelOptions,
+  InitRepositoryModelResult,
+  AddElementInput,
+  AddRelationInput,
+  AddViewInput,
+  ModelMutationResult,
+  EnsureChildViewResult,
+  ElementRemovalPreview,
+  RemoveElementResult
+} from "./manual-model.js";
