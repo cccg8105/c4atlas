@@ -5,6 +5,7 @@ import { ImpactControls, type ImpactState } from "./ImpactOverlay.js";
 
 export interface ElementInspectorProps {
   selectedElement: C4Element | null;
+  availableParents?: C4Element[];
   activeImpact: ImpactState | null;
   isAnalyzingImpact: boolean;
   disabled?: boolean;
@@ -30,6 +31,7 @@ const SENSITIVITY_LEVELS: SensitivityLevel[] = ["public", "internal", "restricte
  */
 export function ElementInspector({
   selectedElement,
+  availableParents = [],
   activeImpact,
   isAnalyzingImpact,
   disabled = false,
@@ -96,6 +98,33 @@ export function ElementInspector({
               ))}
             </select>
           </div>
+
+          {availableParents.length > 0 || selectedElement.parentId ? (
+            <div className="c4-field">
+              <label htmlFor="insp-parent">Contenedor / Padre</label>
+              <select
+                id="insp-parent"
+                className="c4-select"
+                disabled={disabled}
+                value={selectedElement.parentId ?? ""}
+                onChange={(e) =>
+                  onUpdateElement({
+                    ...selectedElement,
+                    parentId: e.target.value || undefined
+                  })
+                }
+              >
+                <option value="">Sin padre (raiz)</option>
+                {availableParents
+                  .filter((p) => p.id !== selectedElement.id)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.type})
+                    </option>
+                  ))}
+              </select>
+            </div>
+          ) : null}
 
           <div className="c4-field">
             <label htmlFor="insp-tech">Tecnologia</label>

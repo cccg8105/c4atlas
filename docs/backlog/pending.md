@@ -27,7 +27,7 @@
 
 ---
 
-## Milestone v1.6.0
+## Milestone v1.7.0
 
 ## Milestone v1.2.0
 

@@ -352,3 +352,54 @@
 - **Restricciones:** Bundle `HTML + JS + CSS` 100% autocontenido apto para GitHub Pages / GitLab Pages sin backend.
 #### Criterios de Aceptación:
 - [x] El sitio estatico generado permite drill-down, filtros y flujos dinamicos en navegador sin servidor.
+
+---
+
+## Release v1.6.0 (Actualizado: 2026-11-29)
+
+### [REQ-DESK-DESKTOP-006] Creador Manual de Diagramas, Barra Contextual C4 y Niveles
+- **Fecha de Resolución:** `2026-11-29`
+- **Prioridad:** P1
+- **Tipo:** Feature (MINOR)
+- **Alcance (Scope):** full-module
+- **Versión Objetivo:** `v1.6.0`
+- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-04-creacion-manual-diagramas.md`
+- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md`, `docs/functional/use-cases/UC-CORE-01-modelo-c4-y-validacion.md`
+- **Referencias Técnicas:** `docs/technical/windowing-and-os-contracts.md`, `docs/technical/modular-architecture.md`
+#### Fronteras y Artefactos:
+- **Módulos Afectados:** `desktop`, `core`
+- **Artefactos a Modificar / Crear:**
+  - `apps/desktop/src/shared/ipc.ts` [MODIFY]
+  - `apps/desktop/src/main/repo-service.ts` [MODIFY]
+  - `apps/desktop/src/main/index.ts` [MODIFY]
+  - `apps/desktop/src/preload/index.ts` [MODIFY]
+  - `apps/desktop/src/renderer/components/ElementInspector.tsx` [MODIFY]
+  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
+  - `tests/desktop-manual-builder.spec.tsx` [NEW]
+- **Restricciones:** Validacion de rutas locales via dialogo nativo del SO; guardado explicito con `Ctrl+S / Cmd+S` e indicador `IsDirty`; dialogo de confirmacion enumerando hijos afectados antes de eliminar un elemento padre.
+#### Criterios de Aceptación:
+- [x] Pantalla inicial ofrece **Nuevo Proyecto / Diagrama** que inicializa `c4atlas.yaml` via IPC y abre el lienzo listo para editar.
+- [x] Barra contextual habilita botones de creacion de elementos y relaciones acordes al nivel C4 activo, mas boton `+ Nueva Vista` y auto-creacion de vista hija al hacer doble clic en un `SoftwareSystem` o `Container` sin vista asociada.
+- [x] `ElementInspector` permite eliminar elementos mostrando confirmacion con el listado de elementos hijos afectados cuando existan, sincronizando `CodeSidePanel` y preservando guardado explicito con `Ctrl+S / Cmd+S`.
+
+
+### [REQ-DESK-CORE-003] Inicializacion de Proyecto y Mutador Estructural Manual del Modelo C4
+- **Fecha de Resolución:** `2026-11-29`
+- **Prioridad:** P1
+- **Tipo:** Feature (MINOR)
+- **Alcance (Scope):** domain-only
+- **Versión Objetivo:** `v1.6.0`
+- **Flujos UX (`UF-*`):** `N/A`
+- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md`
+- **Referencias Técnicas:** `docs/technical/modular-architecture.md`, `docs/technical/local-persistence.md`
+#### Fronteras y Artefactos:
+- **Módulos Afectados:** `core`
+- **Artefactos a Modificar / Crear:**
+  - `packages/core/src/manual-model.ts` [NEW]
+  - `packages/core/src/index.ts` [MODIFY]
+  - `tests/core-manual-model.spec.ts` [NEW]
+- **Restricciones:** Sin logica UI ni dependencia de Electron; inicializacion segura sin sobrescribir `c4atlas.yaml` existente (`RepositoryAlreadyInitializedError`) y limpieza determinista en cascada de descendientes, vistas hijas y relaciones huerfanas.
+#### Criterios de Aceptación:
+- [x] `initRepositoryModel` crea un `c4atlas.yaml` base valido con vista `context` inicial y rechaza carpetas ya inicializadas.
+- [x] Mutadores puros permiten crear elementos segun jerarquia C4, relaciones, vistas por nivel (`context`, `container`, `component`, `dynamic`, `deployment`) y auto-creacion de vistas hijas (`ensureChildView`).
+- [x] `previewElementRemoval` lista los descendientes y vistas afectadas antes de confirmar, y `removeElement` los elimina en cascada junto con relaciones huerfanas.

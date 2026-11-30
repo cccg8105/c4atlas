@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { BrowserWindowConstructorOptions } from "electron";
-import { DEFAULT_MODEL_FILENAME, loadC4Model, saveC4Model, type C4Model } from "@c4atlas/core";
+import {
+  DEFAULT_MODEL_FILENAME,
+  initRepositoryModel,
+  loadC4Model,
+  saveC4Model,
+  type C4Model
+} from "@c4atlas/core";
 import { exportViews, type ExportFormat } from "@c4atlas/export";
 import { C4GraphIndex } from "@c4atlas/index";
 import { exportRagFiles, type RagExportFormat } from "@c4atlas/mcp";
@@ -37,6 +43,27 @@ function resolveDefaultModelFile(projectRoot: string, explicitFile?: string): st
     return "c4atlas.json";
   }
   return DEFAULT_MODEL_FILENAME;
+}
+
+/**
+ * Inicializa un proyecto C4Atlas nuevo en disco y sincroniza LadybugDB (REQ-DESK-DESKTOP-006).
+ */
+export async function createAndIndexRepository(
+  projectRoot: string,
+  projectName: string,
+  activeIndex: C4GraphIndex
+): Promise<LoadedRepositoryDTO> {
+  const canonicalRoot = fs.realpathSync(path.resolve(projectRoot));
+  const init = await initRepositoryModel(canonicalRoot, projectName);
+  const syncRes = await activeIndex.syncModel(init.model, init.checksumSha256);
+
+  return {
+    projectRoot: canonicalRoot,
+    filePath: init.writtenFiles[0] ?? DEFAULT_MODEL_FILENAME,
+    model: init.model,
+    nodesIndexed: syncRes.nodesIndexed,
+    edgesIndexed: syncRes.edgesIndexed
+  };
 }
 
 /**

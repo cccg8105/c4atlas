@@ -11,8 +11,8 @@
 
 ## Estado Operativo del Proyecto
 
-- **Version Actual:** `v1.5.0`
-- **Milestone Activo:** `v1.6.0`
+- **Version Actual:** `v1.6.0`
+- **Milestone Activo:** `v1.7.0`
 - **Esquema de Versionamiento Activo:** `SemVer 2.0.0` (ver [`versioning-strategy.md`](./versioning-strategy.md))
 
 ---
@@ -28,7 +28,7 @@
 
 ---
 
-## Resumen del Milestone Activo (`v1.6.0`)
+## Resumen del Milestone Activo (`v1.7.0`)
 
 <!-- SYNC:BACKLOG_TABLE:START -->
 _Sin requerimientos pendientes en el milestone actual._
