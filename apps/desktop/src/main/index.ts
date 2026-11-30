@@ -9,7 +9,11 @@ import {
   type GraphFilterInput
 } from "@c4atlas/index";
 import { IPC_CHANNELS, type ResolvedTheme } from "../shared/ipc.js";
-import { getMainWindowOptions, loadAndIndexRepository } from "./repo-service.js";
+import {
+  getMainWindowOptions,
+  loadAndIndexRepository,
+  saveAndIndexRepository
+} from "./repo-service.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let mainWindow: BrowserWindow | null = null;
@@ -67,6 +71,18 @@ function registerIpcHandlers(): void {
     IPC_CHANNELS.LOAD_MODEL,
     async (_event, projectRoot: string, modelFile?: string) => {
       return loadAndIndexRepository(projectRoot, graphIndex, modelFile);
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.SAVE_MODEL,
+    async (_event, projectRoot: string, model: unknown, modelFile?: string) => {
+      return saveAndIndexRepository(
+        projectRoot,
+        model as Parameters<typeof saveAndIndexRepository>[1],
+        graphIndex,
+        modelFile
+      );
     }
   );
 

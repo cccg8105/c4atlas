@@ -1,7 +1,7 @@
 {
-  "1": "parseC4ModelSchema",
+  "1": "index/src/index.ts",
+  "2": "desktop-flows-impact.spec.tsx",
   "3": "UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation",
-  "4": "main/index.ts",
   "8": "Two-Speed Gatekeeper (MAJOR/MINOR vs PATCH Fast-Track)",
   "10": "rag-exporter.ts",
   "18": "mcp/package.json",

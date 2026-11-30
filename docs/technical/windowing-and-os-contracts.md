@@ -71,6 +71,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | `c4atlas:dialog:openRepo` | `UI -> Main` | `()` -> `LoadedRepositoryDTO \| null` | Dialogo nativo `dialog.showOpenDialog` (`openDirectory`), canonicalizacion con `realpathSync` y `resolveSafePath`. |
 | `c4atlas:model:load` | `UI -> Main` | `(projectRoot: string, modelFile?: string)` -> `LoadedRepositoryDTO` | Validacion Zod + `[BR-01]` y proteccion anti Path Traversal (`PathSecurityError`). |
+| `c4atlas:model:save` | `UI -> Main` | `(projectRoot: string, model: C4Model, modelFile?: string)` -> `LoadedRepositoryDTO` | Validacion `[BR-01]`/`[BR-02]`, escritura atomica determinista y resincronizacion de LadybugDB. |
 | `c4atlas:index:queryDependencies` | `UI -> Main` | `DependencyQueryInput` -> `GraphQueryResultDTO` | Consultas Cypher parametrizadas de solo lectura y `1 <= maxDepth <= 10`. |
 | `c4atlas:index:filterElements` | `UI -> Main` | `GraphFilterInput` -> `GraphQueryResultDTO` | Parametros tipados de solo lectura sobre el indice LadybugDB. |
 | `c4atlas:theme:getSystem` | `UI -> Main` | `()` -> `"light" \| "dark" \| "high-contrast"` | Lectura de `nativeTheme` del SO sin acceso a archivos. |
@@ -81,8 +82,8 @@ flowchart TD
 
 | Versión | Fecha | Requerimiento | Resumen del Cambio |
 | :--- | :--- | :--- | :--- |
+| `v1.4.0` | 2026-11-29 | `REQ-DESK-DESKTOP-004` | Agregado canal IPC `c4atlas:model:save` para escritura atomica y resincronizacion en LadybugDB. |
 | `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-003` | Agregados atajos `ArrowLeft`/`ArrowRight` para reproduccion de flujos dinamicos en `WIN-MAIN-001`. |
 | `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-002` | Agregados atajos de exploracion `Ctrl+F`/`Cmd+F` y `Alt+Left`/`Backspace` en `WIN-MAIN-001`. |
-| `v1.3.0` | 2026-11-29 | `REQ-DESK-DESKTOP-001` | Documentados los 5 canales IPC reales de `apps/desktop/src/shared/ipc.ts`, endurecimiento `contextBridge` y vinculo `WIN-MAIN-001` -> `UF-DESKTOP-001`. |
 
 > *Nota: Esta tabla mantiene una ventana deslizante de los últimos 3 cambios. Para el historial completo, consultar [`docs/backlog/changelog.md`](../backlog/changelog.md).*

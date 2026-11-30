@@ -462,3 +462,106 @@ body,
   font-size: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
+
+.c4-dirty-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning);
+  border: 1px solid var(--warning);
+}
+
+.c4-code-panel {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+.c4-code-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.c4-code-error-badge {
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.c4-code-editor-host {
+  flex: 1;
+  min-height: 0;
+}
+
+.c4-inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.c4-inspector-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.c4-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.c4-field-input,
+.c4-field-textarea {
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.c4-btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.c4-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.c4-modal-card {
+  width: 400px;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.c4-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

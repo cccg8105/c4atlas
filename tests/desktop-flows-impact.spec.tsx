@@ -65,6 +65,7 @@ function setupMockApi(queryDepsMock?: C4AtlasDesktopApi["queryDependencies"]): C
       edgesIndexed: 2
     }),
     loadModel: vi.fn(),
+    saveModel: vi.fn(),
     queryDependencies:
       queryDepsMock ??
       vi.fn().mockResolvedValue({

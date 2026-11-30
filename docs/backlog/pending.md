@@ -46,13 +46,20 @@
 #### Fronteras y Artefactos:
 - **Módulos Afectados:** `desktop`, `core`, `index`
 - **Artefactos a Modificar / Crear:**
+  - `apps/desktop/src/shared/ipc.ts` [MODIFY]
+  - `apps/desktop/src/main/repo-service.ts` [MODIFY]
+  - `apps/desktop/src/main/index.ts` [MODIFY]
+  - `apps/desktop/src/preload/index.ts` [MODIFY]
   - `apps/desktop/src/renderer/components/CodeSidePanel.tsx` [NEW]
   - `apps/desktop/src/renderer/components/ElementInspector.tsx` [NEW]
   - `apps/desktop/src/renderer/state/editor-fsm.ts` [NEW]
-  - `tests/desktop-hybrid-editor.spec.ts` [NEW]
+  - `apps/desktop/src/renderer/App.tsx` [MODIFY]
+  - `apps/desktop/src/renderer/theme/tokens.css` [MODIFY]
+  - `docs/technical/windowing-and-os-contracts.md` [MODIFY]
+  - `tests/desktop-hybrid-editor.spec.tsx` [NEW]
 - **Restricciones:** Cumplir invariantes `NoDoubleSubmit`, `PreserveDraftOnError` y `GuardUnsavedChangesOnClose`.
 #### Criterios de Aceptación:
-- [ ] Cambios en lienzo y en Monaco se sincronizan en tiempo real; `Ctrl+S`/`Cmd+S` guarda JSON/YAML determinista y actualiza LadybugDB.
+- [x] Cambios en lienzo y en Monaco se sincronizan en tiempo real; `Ctrl+S`/`Cmd+S` guarda JSON/YAML determinista y actualiza LadybugDB.
 
 ### [REQ-DESK-DESKTOP-005] Dialogo UI de Exportacion, Privacidad y Control MCP
 - **Prioridad:** P2

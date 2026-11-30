@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { BrowserWindowConstructorOptions } from "electron";
-import { DEFAULT_MODEL_FILENAME, loadC4Model } from "@c4atlas/core";
+import { DEFAULT_MODEL_FILENAME, loadC4Model, saveC4Model, type C4Model } from "@c4atlas/core";
 import { C4GraphIndex } from "@c4atlas/index";
 import type { LoadedRepositoryDTO } from "../shared/ipc.js";
 
@@ -54,6 +54,29 @@ export async function loadAndIndexRepository(
     projectRoot: canonicalRoot,
     filePath: path.relative(canonicalRoot, loaded.filePath),
     model: loaded.model,
+    nodesIndexed: syncRes.nodesIndexed,
+    edgesIndexed: syncRes.edgesIndexed
+  };
+}
+
+/**
+ * Valida, guarda atomicamente el modelo C4 en disco y re-indexa LadybugDB.
+ */
+export async function saveAndIndexRepository(
+  projectRoot: string,
+  model: C4Model,
+  activeIndex: C4GraphIndex,
+  modelFile?: string
+): Promise<LoadedRepositoryDTO> {
+  const canonicalRoot = fs.realpathSync(path.resolve(projectRoot));
+  const resolvedFile = resolveDefaultModelFile(canonicalRoot, modelFile);
+  const saved = await saveC4Model(canonicalRoot, model, { filePath: resolvedFile });
+  const syncRes = await activeIndex.syncModel(model, saved.checksumSha256);
+
+  return {
+    projectRoot: canonicalRoot,
+    filePath: saved.writtenFiles[0] ?? resolvedFile,
+    model,
     nodesIndexed: syncRes.nodesIndexed,
     edgesIndexed: syncRes.edgesIndexed
   };
