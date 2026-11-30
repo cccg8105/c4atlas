@@ -1,5 +1,5 @@
 {
-  "0": "core/src/index.ts",
+  "0": "export/src/index.ts",
   "1": "index/src/index.ts",
   "2": "desktop-flows-impact.spec.tsx",
   "3": "UC-CORE-001: C4 Model Management, Deterministic Serialization & Validation",

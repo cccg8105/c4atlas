@@ -27,7 +27,7 @@
 
 ---
 
-## Milestone v1.5.0
+## Milestone v1.6.0
 
 ## Milestone v1.2.0
 
@@ -36,37 +36,3 @@
 ## Milestone v1.4.0
 
 ## Milestone v1.5.0
-
-### [REQ-DESK-EXPORT-002] Compilador a Sitio Web Estatico Interactivo (Pages)
-- **Prioridad:** P2
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** domain-only
-- **Versión Objetivo:** `v1.5.0`
-- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-03-exportacion-y-privacidad-ui.md`
-- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md`
-- **Referencias Técnicas:** `docs/technical/tech-stack.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `export`, `cli`
-- **Artefactos a Modificar / Crear:**
-  - `packages/export/src/static-web-exporter.ts` [NEW]
-  - `tests/export-static-web.spec.ts` [NEW]
-- **Restricciones:** Bundle `HTML + JS + CSS` 100% autocontenido apto para GitHub Pages / GitLab Pages sin backend.
-#### Criterios de Aceptación:
-- [ ] El sitio estatico generado permite drill-down, filtros y flujos dinamicos en navegador sin servidor.
-
-### [REQ-DESK-RELEASE-001] Empaquetado Nativo Multi-SO, Firma y Auto-Updater
-- **Prioridad:** P2
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** packaging-infra
-- **Versión Objetivo:** `v1.5.0`
-- **Flujos UX (`UF-*`):** `N/A`
-- **Casos de Uso (`UC-*`):** `N/A`
-- **Referencias Técnicas:** `docs/technical/packaging-and-release.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `desktop`, `cli`
-- **Artefactos a Modificar / Crear:**
-  - `.github/workflows/release-multi-os.yml` [NEW]
-  - `apps/desktop/electron-builder.yml` [NEW]
-- **Restricciones:** Secretos de firma unicamente via `github_secret`; verificacion SHA-256 obligatoria.
-#### Criterios de Aceptación:
-- [ ] Pipeline genera instaladores para `windows-latest`, `macos-latest` y `ubuntu-latest` con checksums SHA-256.
