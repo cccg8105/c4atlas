@@ -27,51 +27,13 @@
 
 ---
 
-## Milestone v1.4.0
+## Milestone v1.5.0
 
 ## Milestone v1.2.0
 
 ## Milestone v1.3.0
 
 ## Milestone v1.4.0
-
-### [REQ-DESK-DESKTOP-004] Edicion Hibrida Bidireccional (Lienzo + Panel Monaco JSON/YAML)
-- **Prioridad:** P1
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** full-module
-- **Versión Objetivo:** `v1.4.0`
-- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-01-edicion-hibrida.md`
-- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-CORE-01-modelo-c4-y-validacion.md`, `docs/functional/use-cases/UC-INDEX-01-indexacion-ladybugdb.md`
-- **Referencias Técnicas:** `docs/technical/windowing-and-os-contracts.md`, `docs/technical/local-persistence.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `desktop`, `core`, `index`
-- **Artefactos a Modificar / Crear:**
-  - `apps/desktop/src/renderer/components/CodeSidePanel.tsx` [NEW]
-  - `apps/desktop/src/renderer/components/ElementInspector.tsx` [NEW]
-  - `apps/desktop/src/renderer/state/editor-fsm.ts` [NEW]
-  - `tests/desktop-hybrid-editor.spec.ts` [NEW]
-- **Restricciones:** Cumplir invariantes `NoDoubleSubmit`, `PreserveDraftOnError` y `GuardUnsavedChangesOnClose`.
-#### Criterios de Aceptación:
-- [ ] Cambios en lienzo y en Monaco se sincronizan en tiempo real; `Ctrl+S`/`Cmd+S` guarda JSON/YAML determinista y actualiza LadybugDB.
-
-### [REQ-DESK-DESKTOP-005] Dialogo UI de Exportacion, Privacidad y Control MCP
-- **Prioridad:** P2
-- **Tipo:** Feature (MINOR)
-- **Alcance (Scope):** full-module
-- **Versión Objetivo:** `v1.4.0`
-- **Flujos UX (`UF-*`):** `docs/functional/user-flows/UF-DESKTOP-03-exportacion-y-privacidad-ui.md`
-- **Casos de Uso (`UC-*`):** `docs/functional/use-cases/UC-EXPORT-01-motor-exportacion.md`, `docs/functional/use-cases/UC-MCP-01-integracion-mcp-y-rag.md`
-- **Referencias Técnicas:** `docs/technical/windowing-and-os-contracts.md`
-#### Fronteras y Artefactos:
-- **Módulos Afectados:** `desktop`, `export`, `mcp`
-- **Artefactos a Modificar / Crear:**
-  - `apps/desktop/src/renderer/components/ExportAndPrivacyDialog.tsx` [NEW]
-  - `tests/desktop-export-mcp-ui.spec.ts` [NEW]
-- **Restricciones:** Validacion de rutas locales via dialogo nativo del SO.
-#### Criterios de Aceptación:
-- [ ] Permite exportar formatos visuales/RAG, configurar exclusion `restricted` y activar/detener el servidor MCP local desde UI.
-
----
 
 ## Milestone v1.5.0
 

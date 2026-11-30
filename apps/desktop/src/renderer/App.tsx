@@ -1,6 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import type { Edge, Node } from "@xyflow/react";
-import { FolderOpen, Moon, PanelLeft, PanelRight, Sun } from "lucide-react";
+import yaml from "js-yaml";
+import {
+  Code2,
+  Download,
+  FolderOpen,
+  Moon,
+  PanelLeft,
+  PanelRight,
+  Save,
+  Sun
+} from "lucide-react";
 import type {
   C4Element,
   C4Model,
@@ -9,7 +19,10 @@ import type {
 import type { DependencyDirection } from "@c4atlas/index";
 import { BreadcrumbNav } from "./components/BreadcrumbNav.js";
 import { C4Canvas } from "./components/C4Canvas.js";
+import { CodeSidePanel } from "./components/CodeSidePanel.js";
 import { DynamicFlowPlayer } from "./components/DynamicFlowPlayer.js";
+import { ElementInspector } from "./components/ElementInspector.js";
+import { ExportAndPrivacyDialog } from "./components/ExportAndPrivacyDialog.js";
 import { FilterBar, type ActiveFilters } from "./components/FilterBar.js";
 import {
   ImpactBanner,
@@ -24,10 +37,13 @@ import {
   type C4NodeData,
   type ScopeEntry
 } from "./layout/elk-layout.js";
+import { editorReducer, INITIAL_EDITOR_STATE } from "./state/editor-fsm.js";
 import type {
   C4AtlasDesktopApi,
   DensityMode,
+  DesktopExportFormat,
   LoadedRepositoryDTO,
+  McpStatusDTO,
   ResolvedTheme,
   ThemeMode
 } from "../shared/ipc.js";
@@ -53,6 +69,13 @@ export function resolveEffectiveTheme(
     return systemTheme;
   }
   return mode;
+}
+
+function serializeForEditor(model: C4Model, format: "yaml" | "json"): string {
+  if (format === "json") {
+    return `${JSON.stringify(model, null, 2)}\n`;
+  }
+  return yaml.dump(model, { sortKeys: true, lineWidth: 120, noRefs: true });
 }
 
 function localFallbackFilter(model: C4Model, filters: ActiveFilters): Set<string> {
@@ -88,13 +111,16 @@ export function App() {
   const [density, setDensity] = useState<DensityMode>("standard");
   const [showExplorer, setShowExplorer] = useState(true);
   const [showInspector, setShowInspector] = useState(true);
+  const [showCodePanel, setShowCodePanel] = useState(false);
+
   const [repo, setRepo] = useState<LoadedRepositoryDTO | null>(null);
+  const [editor, dispatchEditor] = useReducer(editorReducer, INITIAL_EDITOR_STATE);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [scopeStack, setScopeStack] = useState<ScopeEntry[]>([]);
   const [filters, setFilters] = useState<ActiveFilters>(EMPTY_FILTERS);
   const [matchingIds, setMatchingIds] = useState<Set<string> | null>(null);
-  const [selectedElement, setSelectedElement] = useState<C4Element | null>(null);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [nodes, setNodes] = useState<Node<C4NodeData>[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
 
@@ -105,6 +131,22 @@ export function App() {
 
   const [activeImpact, setActiveImpact] = useState<ImpactState | null>(null);
   const [isAnalyzingImpact, setIsAnalyzingImpact] = useState(false);
+
+  const [showExportDialog, setShowExportDialog] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [lastExportSummary, setLastExportSummary] = useState<string | null>(null);
+  const [mcpStatus, setMcpStatus] = useState<McpStatusDTO>({
+    active: false,
+    commandHint: ""
+  });
+
+  const activeModel = editor.draftModel ?? repo?.model ?? null;
+  const activeFormat: "yaml" | "json" = repo?.filePath.endsWith(".json") ? "json" : "yaml";
+
+  const selectedElement = useMemo(() => {
+    if (!activeModel || !selectedElementId) return null;
+    return activeModel.elements.find((el) => el.id === selectedElementId) ?? null;
+  }, [activeModel, selectedElementId]);
 
   useEffect(() => {
     if (!window.c4atlasApi) {
@@ -121,19 +163,19 @@ export function App() {
     Boolean(filters.ownerTeam);
 
   const dynamicViews = useMemo(() => {
-    if (!repo) return [];
-    return repo.model.views.filter((v) => v.type === "dynamic");
-  }, [repo]);
+    if (!activeModel) return [];
+    return activeModel.views.filter((v) => v.type === "dynamic");
+  }, [activeModel]);
 
   const filterFacets = useMemo(() => {
-    if (!repo) {
+    if (!activeModel) {
       return { tags: [], technologies: [], teams: [] };
     }
     const tags = new Set<string>();
     const technologies = new Set<string>();
     const teams = new Set<string>();
 
-    for (const el of repo.model.elements) {
+    for (const el of activeModel.elements) {
       for (const t of el.tags) tags.add(t);
       if (el.technology) technologies.add(el.technology);
       if (el.ownerTeam) teams.add(el.ownerTeam);
@@ -144,10 +186,10 @@ export function App() {
       technologies: [...technologies].sort((a, b) => a.localeCompare(b)),
       teams: [...teams].sort((a, b) => a.localeCompare(b))
     };
-  }, [repo]);
+  }, [activeModel]);
 
   useEffect(() => {
-    if (!repo || !hasActiveFilters) {
+    if (!activeModel || !hasActiveFilters) {
       setMatchingIds(null);
       return;
     }
@@ -169,7 +211,7 @@ export function App() {
         if (filters.query.trim()) {
           const q = filters.query.trim().toLowerCase();
           baseIds = new Set(
-            repo.model.elements
+            activeModel.elements
               .filter(
                 (el) =>
                   baseIds.has(el.id) &&
@@ -181,7 +223,7 @@ export function App() {
           );
         }
       } else {
-        baseIds = localFallbackFilter(repo.model, filters);
+        baseIds = localFallbackFilter(activeModel, filters);
       }
 
       if (!cancelled) {
@@ -198,16 +240,16 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [repo, filters, hasActiveFilters]);
+  }, [activeModel, filters, hasActiveFilters]);
 
   useEffect(() => {
-    if (!repo || !activeDynamicViewId) {
+    if (!activeModel || !activeDynamicViewId) {
       setDynamicSequence(null);
       setIsPlayingFlow(false);
       return;
     }
 
-    const seq = buildDynamicSequence(repo.model, activeDynamicViewId);
+    const seq = buildDynamicSequence(activeModel, activeDynamicViewId);
     if (!seq) {
       setErrorMessage(`La vista dinamica '${activeDynamicViewId}' no existe en el modelo`);
       setActiveDynamicViewId("");
@@ -218,10 +260,10 @@ export function App() {
     setCurrentStepIndex(0);
     setIsPlayingFlow(false);
     setActiveImpact(null);
-  }, [repo, activeDynamicViewId]);
+  }, [activeModel, activeDynamicViewId]);
 
   useEffect(() => {
-    if (!repo) {
+    if (!activeModel) {
       setNodes([]);
       setEdges([]);
       return;
@@ -229,8 +271,8 @@ export function App() {
 
     let cancelled = false;
     const { elements, relations, childCountById } = dynamicSequence
-      ? selectDynamicViewGraph(repo.model, dynamicSequence)
-      : selectVisibleGraph(repo.model, scopeStack, matchingIds);
+      ? selectDynamicViewGraph(activeModel, dynamicSequence)
+      : selectVisibleGraph(activeModel, scopeStack, matchingIds);
 
     void computeC4Layout(elements, relations, childCountById).then((computed) => {
       if (!cancelled) {
@@ -242,7 +284,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [repo, scopeStack, matchingIds, dynamicSequence]);
+  }, [activeModel, scopeStack, matchingIds, dynamicSequence]);
 
   const highlightData = useMemo(() => {
     if (dynamicSequence) {
@@ -271,6 +313,99 @@ export function App() {
     return { elementIds: null, edgeIds: null, dim: false };
   }, [dynamicSequence, currentStepIndex, activeImpact]);
 
+  const handleSaveModel = useCallback(async () => {
+    if (
+      !repo ||
+      !editor.draftModel ||
+      editor.uiState === "Submitting" ||
+      !editor.hasUnsavedChanges ||
+      editor.syntaxError
+    ) {
+      return;
+    }
+    if (!window.c4atlasApi?.saveModel) {
+      setErrorMessage("Guardado IPC no disponible en este entorno");
+      return;
+    }
+
+    dispatchEditor({ type: "SUBMIT_START" });
+    setErrorMessage(null);
+    try {
+      const saved = await window.c4atlasApi.saveModel(
+        repo.projectRoot,
+        editor.draftModel,
+        repo.filePath
+      );
+      setRepo(saved);
+      dispatchEditor({
+        type: "SUBMIT_SUCCESS",
+        model: saved.model,
+        text: serializeForEditor(saved.model, activeFormat)
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      dispatchEditor({ type: "SUBMIT_ERROR", error: msg });
+      setErrorMessage(msg);
+    }
+  }, [repo, editor, activeFormat]);
+
+  useEffect(() => {
+    const handleGlobalShortcuts = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void handleSaveModel();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "e" && repo) {
+        event.preventDefault();
+        setShowExportDialog(true);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalShortcuts);
+    return () => window.removeEventListener("keydown", handleGlobalShortcuts);
+  }, [handleSaveModel, repo]);
+
+  const handleRunExport = useCallback(
+    async (options: {
+      outputDir: string;
+      formats: DesktopExportFormat[];
+      excludeRestricted: boolean;
+    }) => {
+      if (!repo || !activeModel || !window.c4atlasApi?.runExport) {
+        setErrorMessage("Exportacion IPC no disponible en este entorno");
+        return;
+      }
+      setIsExporting(true);
+      setErrorMessage(null);
+      try {
+        const res = await window.c4atlasApi.runExport({
+          projectRoot: repo.projectRoot,
+          model: activeModel,
+          outputDir: options.outputDir,
+          formats: options.formats,
+          excludeRestricted: options.excludeRestricted
+        });
+        setLastExportSummary(
+          `Exportados ${res.generatedPaths.length} archivos (${res.redactedCount} elementos redactados)`
+        );
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : String(err));
+      } finally {
+        setIsExporting(false);
+      }
+    },
+    [repo, activeModel]
+  );
+
+  const handleToggleMcp = useCallback(
+    async (enable: boolean) => {
+      if (!repo || !window.c4atlasApi?.toggleMcp) {
+        return;
+      }
+      const next = await window.c4atlasApi.toggleMcp(repo.projectRoot, enable);
+      setMcpStatus(next);
+    },
+    [repo]
+  );
+
   const handleOpenRepository = async () => {
     setErrorMessage(null);
     if (!window.c4atlasApi) {
@@ -281,9 +416,15 @@ export function App() {
       const loaded = await window.c4atlasApi.openRepository();
       if (loaded) {
         setRepo(loaded);
+        const fmt: "yaml" | "json" = loaded.filePath.endsWith(".json") ? "json" : "yaml";
+        dispatchEditor({
+          type: "LOAD_SUCCESS",
+          model: loaded.model,
+          text: serializeForEditor(loaded.model, fmt)
+        });
         setScopeStack([]);
         setFilters(EMPTY_FILTERS);
-        setSelectedElement(null);
+        setSelectedElementId(null);
         setActiveDynamicViewId("");
         setActiveImpact(null);
       }
@@ -291,6 +432,101 @@ export function App() {
       setErrorMessage(error instanceof Error ? error.message : String(error));
     }
   };
+
+  const handleUpdateElement = useCallback(
+    (updated: C4Element) => {
+      if (!activeModel) return;
+      const nextModel: C4Model = {
+        ...activeModel,
+        elements: activeModel.elements.map((el) => (el.id === updated.id ? updated : el))
+      };
+      dispatchEditor({
+        type: "EDIT_MODEL",
+        model: nextModel,
+        text: serializeForEditor(nextModel, activeFormat)
+      });
+    },
+    [activeModel, activeFormat]
+  );
+
+  const handleAddElement = useCallback(() => {
+    if (!activeModel) return;
+    const newId = `element_${Date.now()}`;
+    const newEl: C4Element = {
+      id: newId,
+      type: "SoftwareSystem",
+      name: "Nuevo Elemento",
+      tags: [],
+      external: false,
+      sensitivity: "internal"
+    };
+    const nextModel: C4Model = {
+      ...activeModel,
+      elements: [...activeModel.elements, newEl]
+    };
+    setSelectedElementId(newId);
+    dispatchEditor({
+      type: "EDIT_MODEL",
+      model: nextModel,
+      text: serializeForEditor(nextModel, activeFormat)
+    });
+  }, [activeModel, activeFormat]);
+
+  const handleDeleteElement = useCallback(
+    (elementId: string) => {
+      if (!activeModel) return;
+      const nextModel: C4Model = {
+        ...activeModel,
+        elements: activeModel.elements.filter((el) => el.id !== elementId),
+        relations: activeModel.relations.filter(
+          (r) => r.sourceId !== elementId && r.targetId !== elementId
+        )
+      };
+      if (selectedElementId === elementId) {
+        setSelectedElementId(null);
+      }
+      dispatchEditor({
+        type: "EDIT_MODEL",
+        model: nextModel,
+        text: serializeForEditor(nextModel, activeFormat)
+      });
+    },
+    [activeModel, activeFormat, selectedElementId]
+  );
+
+  const handleCodeChange = useCallback(
+    (nextText: string) => {
+      try {
+        const parsed =
+          activeFormat === "json"
+            ? (JSON.parse(nextText) as C4Model)
+            : (yaml.load(nextText) as C4Model);
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.elements)) {
+          dispatchEditor({
+            type: "EDIT_TEXT",
+            text: nextText,
+            parsedModel: null,
+            syntaxError: "El documento debe contener projectName y elements[]"
+          });
+          return;
+        }
+        dispatchEditor({
+          type: "EDIT_TEXT",
+          text: nextText,
+          parsedModel: parsed,
+          syntaxError: null
+        });
+      } catch (err) {
+        dispatchEditor({
+          type: "EDIT_TEXT",
+          text: nextText,
+          parsedModel: null,
+          syntaxError: err instanceof Error ? err.message : String(err)
+        });
+      }
+    },
+    [activeFormat]
+  );
 
   const handleAnalyzeImpact = useCallback(
     async (elementId: string, elementName: string, direction: DependencyDirection) => {
@@ -327,7 +563,7 @@ export function App() {
     setFilters(EMPTY_FILTERS);
     setActiveDynamicViewId("");
     setActiveImpact(null);
-    setSelectedElement(element);
+    setSelectedElementId(element.id);
     setScopeStack((prev) => [...prev, { elementId: element.id, label: element.name }]);
   }, []);
 
@@ -338,6 +574,8 @@ export function App() {
   const handleClearFilters = useCallback(() => {
     setFilters(EMPTY_FILTERS);
   }, []);
+
+  const displayedError = errorMessage ?? editor.submitError;
 
   return (
     <div
@@ -357,8 +595,31 @@ export function App() {
             <span>Abrir Repositorio</span>
           </button>
           <span style={{ fontWeight: 600 }}>
-            {repo ? repo.model.projectName : "C4Atlas"}
+            {activeModel ? activeModel.projectName : "C4Atlas"}
           </span>
+
+          {editor.hasUnsavedChanges ? (
+            <span className="c4-dirty-badge" data-testid="dirty-indicator">
+              Sin guardar
+            </span>
+          ) : null}
+
+          {repo ? (
+            <button
+              type="button"
+              className="c4-btn"
+              aria-label="Guardar modelo"
+              disabled={
+                !editor.hasUnsavedChanges ||
+                editor.uiState === "Submitting" ||
+                Boolean(editor.syntaxError)
+              }
+              onClick={() => void handleSaveModel()}
+            >
+              <Save size={14} />
+              <span>{editor.uiState === "Submitting" ? "Guardando..." : "Guardar"}</span>
+            </button>
+          ) : null}
 
           {dynamicViews.length > 0 ? (
             <select
@@ -386,6 +647,29 @@ export function App() {
           >
             <PanelLeft size={14} />
           </button>
+
+          {repo ? (
+            <>
+              <button
+                type="button"
+                className="c4-btn"
+                aria-label="Exportar y control MCP"
+                onClick={() => setShowExportDialog(true)}
+              >
+                <Download size={14} />
+                <span>Exportar / IA</span>
+              </button>
+              <button
+                type="button"
+                className="c4-btn"
+                aria-label="Alternar editor de codigo"
+                onClick={() => setShowCodePanel((v) => !v)}
+              >
+                <Code2 size={14} />
+                <span>Codigo</span>
+              </button>
+            </>
+          ) : null}
 
           <label htmlFor="theme-select" style={{ fontSize: 12 }}>
             Tema
@@ -431,9 +715,9 @@ export function App() {
         </div>
       </header>
 
-      {errorMessage ? (
+      {displayedError ? (
         <div role="alert" className="c4-error-banner">
-          {errorMessage}
+          {displayedError}
         </div>
       ) : null}
 
@@ -445,7 +729,7 @@ export function App() {
           onNavigateUp={handleNavigateUp}
         />
 
-        {repo ? (
+        {activeModel ? (
           <FilterBar
             filters={filters}
             availableTags={filterFacets.tags}
@@ -463,14 +747,14 @@ export function App() {
         {showExplorer ? (
           <aside className="c4-sidebar" aria-label="Explorador del modelo">
             <div style={{ fontWeight: 600, marginBottom: 8 }}>Explorador</div>
-            {repo ? (
+            {activeModel ? (
               <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>
-                {repo.model.elements.map((el) => (
+                {activeModel.elements.map((el) => (
                   <li key={el.id}>
                     <button
                       type="button"
                       className="c4-explorer-btn"
-                      onClick={() => setSelectedElement(el)}
+                      onClick={() => setSelectedElementId(el.id)}
                     >
                       {el.name} ({el.type})
                     </button>
@@ -490,16 +774,16 @@ export function App() {
             <ImpactBanner impact={activeImpact} onClear={() => setActiveImpact(null)} />
           ) : null}
 
-          {repo ? (
+          {activeModel ? (
             <C4Canvas
               nodes={nodes}
               edges={edges}
-              selectedElementId={selectedElement?.id ?? null}
+              selectedElementId={selectedElementId}
               hasActiveFilters={hasActiveFilters}
               highlightedElementIds={highlightData.elementIds}
               highlightedEdgeIds={highlightData.edgeIds}
               dimUnrelated={highlightData.dim}
-              onSelectElement={setSelectedElement}
+              onSelectElement={(el) => setSelectedElementId(el?.id ?? null)}
               onDrillDown={handleDrillDown}
               onClearFilters={handleClearFilters}
             />
@@ -531,61 +815,83 @@ export function App() {
           ) : null}
         </section>
 
-        {showInspector ? (
-          <aside className="c4-inspector" aria-label="Inspector de elemento">
-            <div style={{ fontWeight: 600, marginBottom: 8 }}>Inspector</div>
-            {selectedElement ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12 }}>
-                <div>
-                  <strong>Nombre:</strong> {selectedElement.name}
-                </div>
-                <div>
-                  <strong>ID:</strong> {selectedElement.id}
-                </div>
-                <div>
-                  <strong>Tipo:</strong> {selectedElement.type}
-                </div>
-                {selectedElement.technology ? (
-                  <div>
-                    <strong>Tecnologia:</strong> {selectedElement.technology}
-                  </div>
-                ) : null}
-                {selectedElement.ownerTeam ? (
-                  <div>
-                    <strong>Equipo:</strong> {selectedElement.ownerTeam}
-                  </div>
-                ) : null}
-                <div>
-                  <strong>Sensibilidad:</strong> {selectedElement.sensitivity}
-                </div>
-                {selectedElement.tags.length > 0 ? (
-                  <div>
-                    <strong>Etiquetas:</strong> {selectedElement.tags.join(", ")}
-                  </div>
-                ) : null}
-                {selectedElement.description ? (
-                  <div>
-                    <strong>Descripcion:</strong> {selectedElement.description}
-                  </div>
-                ) : null}
+        {showCodePanel && repo ? (
+          <CodeSidePanel
+            value={editor.draftText}
+            format={activeFormat}
+            theme={activeTheme}
+            syntaxError={editor.syntaxError}
+            disabled={editor.uiState === "Submitting"}
+            onChange={handleCodeChange}
+          />
+        ) : null}
 
-                <ImpactControls
-                  selectedElementId={selectedElement.id}
-                  selectedElementName={selectedElement.name}
-                  activeImpact={activeImpact}
-                  isLoading={isAnalyzingImpact}
-                  onAnalyze={(id, name, dir) => void handleAnalyzeImpact(id, name, dir)}
-                  onClear={() => setActiveImpact(null)}
-                />
-              </div>
-            ) : (
-              <p style={{ color: "var(--text-muted)", margin: 0 }}>
-                Selecciona un elemento para ver sus metadatos y dependencias.
-              </p>
-            )}
-          </aside>
+        {showInspector ? (
+          <ElementInspector
+            selectedElement={selectedElement}
+            activeImpact={activeImpact}
+            isAnalyzingImpact={isAnalyzingImpact}
+            disabled={editor.uiState === "Submitting" || !activeModel}
+            onUpdateElement={handleUpdateElement}
+            onDeleteElement={handleDeleteElement}
+            onAddElement={handleAddElement}
+            onAnalyzeImpact={(id, name, dir) => void handleAnalyzeImpact(id, name, dir)}
+            onClearImpact={() => setActiveImpact(null)}
+          />
         ) : null}
       </main>
+
+      {editor.uiState === "ConfirmingClose" && repo ? (
+        <div className="c4-modal-backdrop" role="dialog" aria-label="Cambios sin guardar">
+          <div className="c4-modal-card">
+            <strong>Tienes cambios sin guardar</strong>
+            <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)" }}>
+              ¿Deseas guardar los cambios antes de cerrar?
+            </p>
+            <div className="c4-modal-actions">
+              <button
+                type="button"
+                className="c4-btn"
+                onClick={() => dispatchEditor({ type: "CANCEL_CLOSE" })}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="c4-btn c4-btn-danger"
+                onClick={() =>
+                  dispatchEditor({
+                    type: "DISCARD_CHANGES",
+                    model: repo.model,
+                    text: serializeForEditor(repo.model, activeFormat)
+                  })
+                }
+              >
+                Descartar
+              </button>
+              <button
+                type="button"
+                className="c4-btn c4-btn-primary"
+                onClick={() => void handleSaveModel()}
+              >
+                Guardar
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {showExportDialog && repo ? (
+        <ExportAndPrivacyDialog
+          projectRoot={repo.projectRoot}
+          mcpStatus={mcpStatus}
+          isExporting={isExporting}
+          lastExportSummary={lastExportSummary}
+          onExport={(opts) => void handleRunExport(opts)}
+          onToggleMcp={(enable) => void handleToggleMcp(enable)}
+          onClose={() => setShowExportDialog(false)}
+        />
+      ) : null}
 
       <footer className="c4-statusbar">
         <span>{repo ? repo.projectRoot : "Listo"}</span>

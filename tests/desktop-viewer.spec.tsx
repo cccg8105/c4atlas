@@ -87,6 +87,9 @@ function setupMockApi(filterImpl?: C4AtlasDesktopApi["filterElements"]): C4Atlas
       edgesIndexed: model.relations.length
     }),
     loadModel: vi.fn(),
+    saveModel: vi.fn(),
+    runExport: vi.fn(),
+    toggleMcp: vi.fn(),
     queryDependencies: vi.fn(),
     filterElements:
       filterImpl ??
@@ -116,7 +119,7 @@ describe("MOD-DESKTOP: Visor Interactivo C4, Drill-down y Filtros (REQ-DESK-DESK
     // Clic selecciona en el Inspector
     fireEvent.click(screen.getByTestId("c4-node-atlas"));
     const inspector = screen.getByLabelText("Inspector de elemento");
-    expect(within(inspector).getByText("architecture")).toBeTruthy();
+    expect(within(inspector).getByDisplayValue("architecture")).toBeTruthy();
 
     // Doble clic en SoftwareSystem desciende a sus Contenedores
     fireEvent.doubleClick(screen.getByTestId("c4-node-atlas"));

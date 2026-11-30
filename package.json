@@ -1,6 +1,6 @@
 {
   "name": "c4atlas",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Local-first C4 model architecture modeling, interactive visualization, and AI knowledge base tool",
   "homepage": "https://github.com/cccg8105/c4atlas#readme",

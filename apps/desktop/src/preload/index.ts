@@ -5,6 +5,11 @@ const api: C4AtlasDesktopApi = {
   openRepository: () => ipcRenderer.invoke(IPC_CHANNELS.OPEN_REPO_DIALOG),
   loadModel: (projectRoot, modelFile) =>
     ipcRenderer.invoke(IPC_CHANNELS.LOAD_MODEL, projectRoot, modelFile),
+  saveModel: (projectRoot, model, modelFile) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SAVE_MODEL, projectRoot, model, modelFile),
+  runExport: (request) => ipcRenderer.invoke(IPC_CHANNELS.RUN_EXPORT, request),
+  toggleMcp: (projectRoot, enable) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TOGGLE_MCP, projectRoot, enable),
   queryDependencies: (input) =>
     ipcRenderer.invoke(IPC_CHANNELS.QUERY_DEPENDENCIES, input),
   filterElements: (filters) =>
