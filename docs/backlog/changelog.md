@@ -403,3 +403,32 @@
 - [x] `initRepositoryModel` crea un `c4atlas.yaml` base valido con vista `context` inicial y rechaza carpetas ya inicializadas.
 - [x] Mutadores puros permiten crear elementos segun jerarquia C4, relaciones, vistas por nivel (`context`, `container`, `component`, `dynamic`, `deployment`) y auto-creacion de vistas hijas (`ensureChildView`).
 - [x] `previewElementRemoval` lista los descendientes y vistas afectadas antes de confirmar, y `removeElement` los elimina en cascada junto con relaciones huerfanas.
+
+---
+
+## Release v1.6.1 (Actualizado: 2026-12-05)
+
+### [REQ-DESK-DESKTOP-007] Aislamiento Worker Node.js para LadybugDB y Preload CommonJS en Sandbox
+- **Fecha de Resolución:** `2026-12-05`
+- **Prioridad:** P1
+- **Tipo:** Hotfix / Fix (PATCH - Fast-Track)
+- **Alcance (Scope):** full-module
+- **Versión Objetivo:** `v1.6.1`
+- **Flujos UX (`UF-*`):** `N/A (PATCH / Fast-Track)`
+- **Casos de Uso (`UC-*`):** `N/A (PATCH / Fast-Track)`
+- **Referencias Técnicas:** `docs/technical/modular-architecture.md`, `docs/technical/windowing-and-os-contracts.md`
+#### Fronteras y Artefactos:
+- **Módulos Afectados:** `desktop`
+- **Artefactos a Modificar / Crear:**
+  - `.gitignore` [MODIFY]
+  - `apps/desktop/package.json` [MODIFY]
+  - `apps/desktop/tsconfig.main.json` [MODIFY]
+  - `apps/desktop/tsconfig.preload.json` [NEW]
+  - `apps/desktop/src/preload/index.ts` [MODIFY]
+  - `apps/desktop/src/main/index-worker.ts` [NEW]
+  - `apps/desktop/src/main/index-client.ts` [NEW]
+  - `apps/desktop/src/main/repo-service.ts` [MODIFY]
+  - `apps/desktop/src/main/index.ts` [MODIFY]
+#### Criterios de Aceptación:
+- [x] Electron Main delega LadybugDB y exportacion RAG a subproceso Node.js evitando error de inicializacion DLL de `lbugjs.node`.
+- [x] Preload compilado en CommonJS autocontenido hacia `dist-preload` compatible con `sandbox: true`.

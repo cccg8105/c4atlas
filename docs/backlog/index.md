@@ -11,7 +11,7 @@
 
 ## Estado Operativo del Proyecto
 
-- **Version Actual:** `v1.6.0`
+- **Version Actual:** `v1.6.1`
 - **Milestone Activo:** `v1.7.0`
 - **Esquema de Versionamiento Activo:** `SemVer 2.0.0` (ver [`versioning-strategy.md`](./versioning-strategy.md))
 
