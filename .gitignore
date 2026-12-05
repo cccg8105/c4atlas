@@ -160,4 +160,5 @@ vite.config.ts.timestamp-*
 .c4atlas/
 *.lbug
 dist-main/
+dist-preload/
 dist-renderer/

@@ -1,14 +1,12 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from "electron";
-import {
-  C4GraphIndex,
-  filterElements,
-  queryDependencies,
-  type DependencyQueryInput,
-  type GraphFilterInput
+import type {
+  DependencyQueryInput,
+  GraphFilterInput
 } from "@c4atlas/index";
 import { IPC_CHANNELS, type ResolvedTheme } from "../shared/ipc.js";
+import { NodeIndexClient } from "./index-client.js";
 import {
   createAndIndexRepository,
   getMainWindowOptions,
@@ -19,7 +17,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let mainWindow: BrowserWindow | null = null;
-const graphIndex = new C4GraphIndex(":memory:");
+const graphIndex = new NodeIndexClient();
 
 function resolveOsTheme(): ResolvedTheme {
   if (nativeTheme.shouldUseHighContrastColors) {
@@ -29,7 +27,7 @@ function resolveOsTheme(): ResolvedTheme {
 }
 
 function createMainWindow(): void {
-  const preloadPath = path.join(__dirname, "../preload/index.js");
+  const preloadPath = path.join(__dirname, "../../dist-preload/preload/index.js");
   mainWindow = new BrowserWindow(getMainWindowOptions(preloadPath));
 
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
@@ -117,7 +115,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle(
     IPC_CHANNELS.RUN_EXPORT,
     async (_event, request: Parameters<typeof runRepositoryExport>[0]) => {
-      return runRepositoryExport(request);
+      return runRepositoryExport(request, graphIndex);
     }
   );
 
@@ -134,12 +132,12 @@ function registerIpcHandlers(): void {
   ipcMain.handle(
     IPC_CHANNELS.QUERY_DEPENDENCIES,
     async (_event, input: DependencyQueryInput) => {
-      return queryDependencies(graphIndex, input);
+      return graphIndex.queryDependencies(input);
     }
   );
 
   ipcMain.handle(IPC_CHANNELS.FILTER_ELEMENTS, async (_event, filters: GraphFilterInput) => {
-    return filterElements(graphIndex, filters);
+    return graphIndex.filterElements(filters);
   });
 
   ipcMain.handle(IPC_CHANNELS.GET_SYSTEM_THEME, async () => {

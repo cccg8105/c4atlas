@@ -30,9 +30,9 @@
     "semantic_hash": "5d08ba45c272b2670b5157ce2f459e64"
   },
   "package.json": {
-    "mtime": 1796004385.4800014,
-    "seen": 1796004395.4972947,
-    "ast_hash": "102f39d71f01078fe598fba6f6810f0c",
+    "mtime": 1796509972.9484117,
+    "seen": 1796509987.7137654,
+    "ast_hash": "809041c8b58e704c1084a461bc2fff3e",
     "semantic_hash": ""
   },
   "packages/core/package.json": {
@@ -48,8 +48,8 @@
     "semantic_hash": "c7db0baa272a9324903fa090d21e70fa"
   },
   "packages/core/src/index.ts": {
-    "mtime": 1796003288.0599053,
-    "seen": 1796004383.4949427,
+    "mtime": 1796004707.7357085,
+    "seen": 1796509987.713775,
     "ast_hash": "338ba6a17215c3b570f3f5edb528be8a",
     "semantic_hash": ""
   },
@@ -234,9 +234,9 @@
     "semantic_hash": "e8344fc907ef1a223d324382bf63b89f"
   },
   ".spec/config.yaml": {
-    "mtime": 1796004385.486049,
-    "seen": 1796004395.4974668,
-    "ast_hash": "4ff29edd61a7268b552dd43d4408c3e5",
+    "mtime": 1796509972.957864,
+    "seen": 1796509987.7139497,
+    "ast_hash": "4cfc2854d3a4968f8439acc31bc45a57",
     "semantic_hash": ""
   },
   ".spec/templates/_template_arch_test.md": {
@@ -348,20 +348,20 @@
     "semantic_hash": "cd49cb9d45ed2985da92944e9d9e6314"
   },
   "docs/backlog/changelog.md": {
-    "mtime": 1796004385.4667132,
-    "seen": 1796004395.497533,
-    "ast_hash": "82d4675e554501a5bef4c377c1703a1c",
+    "mtime": 1796509972.9329796,
+    "seen": 1796509987.714014,
+    "ast_hash": "3740d4d63f4127c99eab47baf0b21804",
     "semantic_hash": ""
   },
   "docs/backlog/index.md": {
-    "mtime": 1796004385.5012949,
-    "seen": 1796004395.4975362,
-    "ast_hash": "db7c0e2a643571667a07a98f021a19bd",
+    "mtime": 1796509972.9682412,
+    "seen": 1796509987.714017,
+    "ast_hash": "5ed56768261527da0cb8f55abe91017f",
     "semantic_hash": ""
   },
   "docs/backlog/pending.md": {
-    "mtime": 1796004385.4947639,
-    "seen": 1796004395.497539,
+    "mtime": 1796509972.8600955,
+    "seen": 1796509987.7140195,
     "ast_hash": "0c411b4d3bd2899f27ae429edc802c5e",
     "semantic_hash": ""
   },
@@ -372,8 +372,8 @@
     "semantic_hash": "5b33098fb107f2d8e3b18b8c9f7bdb18"
   },
   "docs/design/index.md": {
-    "mtime": 1796004385.453079,
-    "seen": 1796004395.4975455,
+    "mtime": 1796509972.9193375,
+    "seen": 1796509987.714026,
     "ast_hash": "9fd64520713429aad6752d824d799b6c",
     "semantic_hash": "9fd64520713429aad6752d824d799b6c"
   },
@@ -384,8 +384,8 @@
     "semantic_hash": "cb679d0eab94b43f5ba9c1a765491f68"
   },
   "docs/functional/index.md": {
-    "mtime": 1796004385.4443216,
-    "seen": 1796004395.4975517,
+    "mtime": 1796509972.9089475,
+    "seen": 1796509987.7140322,
     "ast_hash": "65d72546d311b066b8e193d253ac9d52",
     "semantic_hash": ""
   },
@@ -546,32 +546,32 @@
     "semantic_hash": ""
   },
   "apps/desktop/package.json": {
-    "mtime": 1795999730.8404765,
-    "seen": 1796000251.917237,
-    "ast_hash": "ebb77e468ee077102e4f7125fd9da749",
+    "mtime": 1796179983.0366666,
+    "seen": 1796509987.7136848,
+    "ast_hash": "f805cbf6b4e32f7f013790687fca1a85",
     "semantic_hash": ""
   },
   "apps/desktop/src/main/index.ts": {
-    "mtime": 1796003715.515433,
-    "seen": 1796004383.4948692,
-    "ast_hash": "fd6fdc9789f4dc413203dc5e88c4cb68",
+    "mtime": 1796180053.340972,
+    "seen": 1796509987.7136967,
+    "ast_hash": "0574a4612df94c38f9c8b58311c632d6",
     "semantic_hash": ""
   },
   "apps/desktop/src/main/repo-service.ts": {
-    "mtime": 1796003712.1362927,
-    "seen": 1796004383.494874,
-    "ast_hash": "84038c9f25bf753d9924614f21d53812",
+    "mtime": 1796179644.4159417,
+    "seen": 1796509987.7137,
+    "ast_hash": "dd2598d5aa9254b927acbea8896699a4",
     "semantic_hash": ""
   },
   "apps/desktop/src/preload/index.ts": {
-    "mtime": 1796003717.283396,
-    "seen": 1796004383.4948773,
-    "ast_hash": "498b1e9d5ad506fed5fed99ab07de761",
+    "mtime": 1796179981.6667502,
+    "seen": 1796509987.7137032,
+    "ast_hash": "b4c01465b809fd87dcff9354673cc949",
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/App.tsx": {
-    "mtime": 1796003863.3841724,
-    "seen": 1796004383.494881,
+    "mtime": 1796004706.4865806,
+    "seen": 1796509987.7137065,
     "ast_hash": "9c07b60b095352b149cf5f8197106154",
     "semantic_hash": ""
   },
@@ -582,8 +582,8 @@
     "semantic_hash": ""
   },
   "apps/desktop/src/shared/ipc.ts": {
-    "mtime": 1796003929.2620218,
-    "seen": 1796004383.4949212,
+    "mtime": 1796004706.496395,
+    "seen": 1796509987.7137487,
     "ast_hash": "73cce9a5516a7c633ef1f0f817e3f602",
     "semantic_hash": ""
   },
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "apps/desktop/tsconfig.main.json": {
-    "mtime": 1795994815.3323328,
-    "seen": 1795997819.523729,
-    "ast_hash": "df7155a2d59931eda61f816e36c5e009",
+    "mtime": 1796179980.2161803,
+    "seen": 1796509987.713755,
+    "ast_hash": "10039f421fdc4e7b5609eefac5ca1081",
     "semantic_hash": ""
   },
   "apps/desktop/vite.config.ts": {
@@ -630,8 +630,8 @@
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/components/C4Canvas.tsx": {
-    "mtime": 1796004071.7486238,
-    "seen": 1796004383.494889,
+    "mtime": 1796004706.4897237,
+    "seen": 1796509987.7137134,
     "ast_hash": "99ce6c145aecbd88e38aa537fff4e677",
     "semantic_hash": ""
   },
@@ -678,8 +678,8 @@
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/components/ElementInspector.tsx": {
-    "mtime": 1796003736.1839976,
-    "seen": 1796004383.4948993,
+    "mtime": 1796004706.4935837,
+    "seen": 1796509987.713726,
     "ast_hash": "73a7dff8c714ee9895893210784b8b17",
     "semantic_hash": ""
   },
@@ -732,33 +732,51 @@
     "semantic_hash": ""
   },
   "packages/core/src/manual-model.ts": {
-    "mtime": 1796003286.0958753,
-    "seen": 1796004383.4949462,
-    "ast_hash": "1fe158f92be3c9860dc463450dcd7ef3",
+    "mtime": 1796004707.7369368,
+    "seen": 1796509987.713778,
+    "ast_hash": "047d4084c65bc4f54fdf3beae8186076",
     "semantic_hash": ""
   },
   "tests/core-manual-model.spec.ts": {
-    "mtime": 1796003300.64072,
-    "seen": 1796004383.4950278,
-    "ast_hash": "d5cfe1dd383b68a5fb30adbd6c4d53e5",
+    "mtime": 1796004707.7396514,
+    "seen": 1796509987.7138708,
+    "ast_hash": "f0c98989923af6631d2243d1b7b69ed0",
     "semantic_hash": ""
   },
   "tests/desktop-manual-builder.spec.tsx": {
-    "mtime": 1796003993.3120475,
-    "seen": 1796004383.4950464,
-    "ast_hash": "6ae204b44b061f97faef6a63c68d9e4d",
+    "mtime": 1796004707.74165,
+    "seen": 1796509987.7138894,
+    "ast_hash": "fe94e734eac69a2b0aa00f08b88d29e4",
     "semantic_hash": ""
   },
   "docs/functional/use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md": {
-    "mtime": 1796002321.4094317,
-    "seen": 1796004383.4951978,
-    "ast_hash": "7f79682b4ea70bf5a6a2d6372a19be02",
+    "mtime": 1796004706.5106463,
+    "seen": 1796509987.7140417,
+    "ast_hash": "9f14f65122d70a53ba0481f9d20c0358",
     "semantic_hash": ""
   },
   "docs/functional/user-flows/UF-DESKTOP-04-creacion-manual-diagramas.md": {
-    "mtime": 1796002337.3755229,
-    "seen": 1796004383.4952226,
-    "ast_hash": "5acb25657153fbf8d45e12c38381107e",
+    "mtime": 1796004706.5136497,
+    "seen": 1796509987.7140746,
+    "ast_hash": "8e9141554ed0fc9a8ad8c3645926f887",
+    "semantic_hash": ""
+  },
+  "apps/desktop/src/main/index-client.ts": {
+    "mtime": 1796179641.253017,
+    "seen": 1796509987.7136896,
+    "ast_hash": "4fdb280d1c9f8a368ff773313e060c33",
+    "semantic_hash": ""
+  },
+  "apps/desktop/src/main/index-worker.ts": {
+    "mtime": 1796179638.3166564,
+    "seen": 1796509987.7136931,
+    "ast_hash": "3711dc3726897255a28d38bef8dcd44d",
+    "semantic_hash": ""
+  },
+  "apps/desktop/tsconfig.preload.json": {
+    "mtime": 1796180051.7350686,
+    "seen": 1796509987.713758,
+    "ast_hash": "27d4ff0252da3f0ecc857ac00bd3d204",
     "semantic_hash": ""
   }
 }

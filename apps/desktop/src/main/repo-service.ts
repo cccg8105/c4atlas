@@ -9,9 +9,22 @@ import {
   type C4Model
 } from "@c4atlas/core";
 import { exportViews, type ExportFormat } from "@c4atlas/export";
-import { C4GraphIndex } from "@c4atlas/index";
-import { exportRagFiles, type RagExportFormat } from "@c4atlas/mcp";
+import type { SyncIndexResult } from "@c4atlas/index";
+import type {
+  ExportRagFilesOptions,
+  ExportRagFilesResult,
+  RagExportFormat
+} from "@c4atlas/mcp";
 import type { ExportRequestDTO, ExportResponseDTO, LoadedRepositoryDTO } from "../shared/ipc.js";
+
+export interface IndexService {
+  syncModel(model: C4Model, checksum: string): Promise<SyncIndexResult>;
+  exportRagFiles?(
+    projectRoot: string,
+    model: C4Model,
+    options: ExportRagFilesOptions
+  ): Promise<ExportRagFilesResult>;
+}
 
 /**
  * Construye las opciones seguras de la ventana principal WIN-MAIN-001.
@@ -51,7 +64,7 @@ function resolveDefaultModelFile(projectRoot: string, explicitFile?: string): st
 export async function createAndIndexRepository(
   projectRoot: string,
   projectName: string,
-  activeIndex: C4GraphIndex
+  activeIndex: IndexService
 ): Promise<LoadedRepositoryDTO> {
   const canonicalRoot = fs.realpathSync(path.resolve(projectRoot));
   const init = await initRepositoryModel(canonicalRoot, projectName);
@@ -71,7 +84,7 @@ export async function createAndIndexRepository(
  */
 export async function loadAndIndexRepository(
   projectRoot: string,
-  activeIndex: C4GraphIndex,
+  activeIndex: IndexService,
   modelFile?: string
 ): Promise<LoadedRepositoryDTO> {
   const canonicalRoot = fs.realpathSync(path.resolve(projectRoot));
@@ -94,7 +107,7 @@ export async function loadAndIndexRepository(
 export async function saveAndIndexRepository(
   projectRoot: string,
   model: C4Model,
-  activeIndex: C4GraphIndex,
+  activeIndex: IndexService,
   modelFile?: string
 ): Promise<LoadedRepositoryDTO> {
   const canonicalRoot = fs.realpathSync(path.resolve(projectRoot));
@@ -115,7 +128,8 @@ export async function saveAndIndexRepository(
  * Ejecuta exportacion visual y/o RAG aplicando politicas de privacidad y anti Path Traversal.
  */
 export async function runRepositoryExport(
-  request: ExportRequestDTO
+  request: ExportRequestDTO,
+  activeIndex?: IndexService
 ): Promise<ExportResponseDTO> {
   const canonicalRoot = fs.realpathSync(path.resolve(request.projectRoot));
   const visualFormats = request.formats.filter(
@@ -137,7 +151,10 @@ export async function runRepositoryExport(
   }
 
   if (ragFormats.length > 0) {
-    const ragRes = await exportRagFiles(canonicalRoot, request.model, {
+    if (!activeIndex?.exportRagFiles) {
+      throw new Error("Servicio worker de exportacion RAG no inicializado");
+    }
+    const ragRes = await activeIndex.exportRagFiles(canonicalRoot, request.model, {
       outputDir: request.outputDir,
       formats: ragFormats,
       policy: { excludeRestricted: request.excludeRestricted }
