@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { parseC4ModelSchema } from "@c4atlas/core";
+import { computeC4Layout } from "../apps/desktop/src/renderer/layout/elk-layout.js";
 import { App } from "../apps/desktop/src/renderer/App.js";
 import type { C4AtlasDesktopApi } from "../apps/desktop/src/shared/ipc.js";
 
@@ -174,6 +175,55 @@ describe("Creador Manual de Diagramas (REQ-DESK-DESKTOP-006)", () => {
 
     await waitFor(() => {
       expect(saveModelMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("aplica tema oscuro en controles del lienzo y configura flechas dirigidas en aristas", async () => {
+    const model = createBaseModel();
+    const layout = await computeC4Layout(
+      model.elements,
+      [
+        {
+          id: "rel-1",
+          sourceId: "mi-plataforma",
+          targetId: "mi-plataforma",
+          description: "Usa",
+          tags: [],
+          sensitivity: "internal"
+        }
+      ],
+      new Map()
+    );
+    expect(layout.edges[0]?.markerEnd).toEqual({ type: "arrowclosed" });
+
+    (window as unknown as { c4atlasApi: C4AtlasDesktopApi }).c4atlasApi = {
+      openRepository: vi.fn(async () => ({
+        projectRoot: "/tmp/mi-plataforma",
+        filePath: "c4atlas.yaml",
+        model,
+        nodesIndexed: 1,
+        edgesIndexed: 0
+      })),
+      loadModel: vi.fn(),
+      saveModel: vi.fn(),
+      runExport: vi.fn(),
+      toggleMcp: vi.fn(),
+      queryDependencies: vi.fn(),
+      filterElements: vi.fn(),
+      getSystemTheme: vi.fn(async () => "light" as const)
+    };
+
+    const { container } = render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Abrir Repositorio/i })[0]!);
+
+    await screen.findByTestId("c4-react-flow-wrapper");
+
+    fireEvent.change(screen.getByLabelText("Selector de tema"), {
+      target: { value: "dark" }
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector(".react-flow.dark")).toBeTruthy();
     });
   });
 });
