@@ -1,10 +1,12 @@
 import {
   Background,
+  ConnectionMode,
   Controls,
   Handle,
   MiniMap,
   Position,
   ReactFlow,
+  type Connection,
   type Edge,
   type Node,
   type NodeProps
@@ -17,11 +19,13 @@ export interface C4CanvasProps {
   edges: Edge[];
   selectedElementId: string | null;
   hasActiveFilters: boolean;
+  colorMode?: "light" | "dark";
   highlightedElementIds?: ReadonlySet<string> | null;
   highlightedEdgeIds?: ReadonlySet<string> | null;
   dimUnrelated?: boolean;
   onSelectElement: (element: C4Element | null) => void;
   onDrillDown: (element: C4Element) => void;
+  onConnectNodes?: (sourceId: string, targetId: string) => void;
   onClearFilters: () => void;
 }
 
@@ -82,11 +86,13 @@ export function C4Canvas({
   edges,
   selectedElementId,
   hasActiveFilters,
+  colorMode = "light",
   highlightedElementIds,
   highlightedEdgeIds,
   dimUnrelated = false,
   onSelectElement,
   onDrillDown,
+  onConnectNodes,
   onClearFilters
 }: C4CanvasProps) {
   if (nodes.length === 0) {
@@ -146,9 +152,20 @@ export function C4Canvas({
         nodes={styledNodes}
         edges={styledEdges}
         nodeTypes={nodeTypes}
+        colorMode={colorMode}
+        connectionMode={ConnectionMode.Loose}
         fitView
         onPaneClick={() => onSelectElement(null)}
         onNodeClick={(_event, node) => onSelectElement(node.data.element)}
+        onConnect={(connection: Connection) => {
+          if (
+            connection.source &&
+            connection.target &&
+            connection.source !== connection.target
+          ) {
+            onConnectNodes?.(connection.source, connection.target);
+          }
+        }}
         onNodeDoubleClick={(_event, node) => {
           if (
             node.data.hasChildren ||
@@ -161,7 +178,11 @@ export function C4Canvas({
       >
         <Background />
         <Controls />
-        <MiniMap />
+        <MiniMap
+          bgColor="var(--surface)"
+          maskColor="rgba(0, 0, 0, 0.35)"
+          nodeColor="var(--primary)"
+        />
       </ReactFlow>
     </div>
   );

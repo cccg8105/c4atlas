@@ -1,6 +1,6 @@
 import ELKModule from "elkjs/lib/elk.bundled.js";
 import type { ELK as ELKInstance, ElkNode } from "elkjs";
-import type { Edge, Node } from "@xyflow/react";
+import { MarkerType, type Edge, type Node } from "@xyflow/react";
 import type { C4Element, C4Model, C4Relation, DynamicSequenceDTO } from "@c4atlas/core";
 
 const ELK = (
@@ -178,7 +178,8 @@ export async function computeC4Layout(
     id: rel.id,
     source: rel.sourceId,
     target: rel.targetId,
-    label: rel.protocol ? `${rel.description} [${rel.protocol}]` : rel.description
+    label: rel.protocol ? `${rel.description} [${rel.protocol}]` : rel.description,
+    markerEnd: { type: MarkerType.ArrowClosed }
   }));
 
   return { nodes, edges };

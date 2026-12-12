@@ -565,3 +565,49 @@ body,
   justify-content: flex-end;
   gap: 8px;
 }
+
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background-color: var(--primary);
+  border: 2px solid var(--surface);
+}
+
+.react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.react-flow__controls-button {
+  background-color: var(--surface-elevated);
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border);
+  fill: currentColor;
+}
+
+.react-flow__controls-button:hover {
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.react-flow__minimap {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.react-flow__edge-textbg {
+  fill: var(--surface-elevated);
+}
+
+.react-flow__edge-text {
+  fill: var(--text-main);
+}

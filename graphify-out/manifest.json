@@ -354,15 +354,15 @@
     "semantic_hash": ""
   },
   "docs/backlog/index.md": {
-    "mtime": 1796509972.9682412,
-    "seen": 1796509987.714017,
-    "ast_hash": "5ed56768261527da0cb8f55abe91017f",
+    "mtime": 1797034513.0876749,
+    "seen": 1797037680.653005,
+    "ast_hash": "9f6d089043d90fe853d67daa7f8c17c2",
     "semantic_hash": ""
   },
   "docs/backlog/pending.md": {
-    "mtime": 1796509972.8600955,
-    "seen": 1796509987.7140195,
-    "ast_hash": "0c411b4d3bd2899f27ae429edc802c5e",
+    "mtime": 1797034349.8605487,
+    "seen": 1797037680.653006,
+    "ast_hash": "acd34abda8a94971ca89282f09508634",
     "semantic_hash": ""
   },
   "docs/backlog/versioning-strategy.md": {
@@ -372,8 +372,8 @@
     "semantic_hash": "5b33098fb107f2d8e3b18b8c9f7bdb18"
   },
   "docs/design/index.md": {
-    "mtime": 1796509972.9193375,
-    "seen": 1796509987.714026,
+    "mtime": 1797034513.1373143,
+    "seen": 1797037680.6530092,
     "ast_hash": "9fd64520713429aad6752d824d799b6c",
     "semantic_hash": "9fd64520713429aad6752d824d799b6c"
   },
@@ -384,8 +384,8 @@
     "semantic_hash": "cb679d0eab94b43f5ba9c1a765491f68"
   },
   "docs/functional/index.md": {
-    "mtime": 1796509972.9089475,
-    "seen": 1796509987.7140322,
+    "mtime": 1797034513.1283767,
+    "seen": 1797037680.653012,
     "ast_hash": "65d72546d311b066b8e193d253ac9d52",
     "semantic_hash": ""
   },
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/App.tsx": {
-    "mtime": 1796004706.4865806,
-    "seen": 1796509987.7137065,
-    "ast_hash": "9c07b60b095352b149cf5f8197106154",
+    "mtime": 1796512275.921101,
+    "seen": 1797037680.652859,
+    "ast_hash": "49d66319bda7c477c91a236e74fe97dc",
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/main.tsx": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/components/C4Canvas.tsx": {
-    "mtime": 1796004706.4897237,
-    "seen": 1796509987.7137134,
-    "ast_hash": "99ce6c145aecbd88e38aa537fff4e677",
+    "mtime": 1796512274.1396723,
+    "seen": 1797037680.6528635,
+    "ast_hash": "343d1140d9f586e99435696e51bd6b24",
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/components/FilterBar.tsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "apps/desktop/src/renderer/layout/elk-layout.ts": {
-    "mtime": 1795994815.3228483,
-    "seen": 1795997819.5237155,
-    "ast_hash": "0ca867661f545050281cfb1df13de7a8",
+    "mtime": 1796512271.6698027,
+    "seen": 1797037680.6528757,
+    "ast_hash": "2858e5ec191946a2bd266e6c015a40f2",
     "semantic_hash": ""
   },
   "tests/desktop-viewer.spec.tsx": {
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "tests/desktop-manual-builder.spec.tsx": {
-    "mtime": 1796004707.74165,
-    "seen": 1796509987.7138894,
-    "ast_hash": "fe94e734eac69a2b0aa00f08b88d29e4",
+    "mtime": 1796512338.4394295,
+    "seen": 1797037680.6529434,
+    "ast_hash": "bc8e5432cf2a2cc96b878e6497aadf28",
     "semantic_hash": ""
   },
   "docs/functional/use-cases/UC-CORE-03-creacion-manual-modelo-y-vistas.md": {

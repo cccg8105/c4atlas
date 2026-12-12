@@ -655,6 +655,32 @@ export function App() {
     });
   }, [activeModel, activeFormat, newRelDescription, newRelSourceId, newRelTargetId]);
 
+  const handleConnectNodes = useCallback(
+    (sourceId: string, targetId: string) => {
+      if (!activeModel || sourceId === targetId) return;
+      const existingIds = new Set(activeModel.relations.map((r) => r.id));
+      const newId = nextUniqueId(slugifyLocal(`${sourceId}-to-${targetId}`, "rel"), existingIds);
+      const newRel: C4Relation = {
+        id: newId,
+        sourceId,
+        targetId,
+        description: "Usa",
+        tags: [],
+        sensitivity: "internal"
+      };
+      const nextModel: C4Model = {
+        ...activeModel,
+        relations: [...activeModel.relations, newRel]
+      };
+      dispatchEditor({
+        type: "EDIT_MODEL",
+        model: nextModel,
+        text: serializeForEditor(nextModel, activeFormat)
+      });
+    },
+    [activeModel, activeFormat]
+  );
+
   const handleCreateView = useCallback(() => {
     if (!activeModel || !newViewTitle.trim()) return;
     const existingIds = new Set(activeModel.views.map((v) => v.id));
@@ -1176,11 +1202,13 @@ export function App() {
               edges={edges}
               selectedElementId={selectedElementId}
               hasActiveFilters={hasActiveFilters}
+              colorMode={activeTheme === "light" ? "light" : "dark"}
               highlightedElementIds={highlightData.elementIds}
               highlightedEdgeIds={highlightData.edgeIds}
               dimUnrelated={highlightData.dim}
               onSelectElement={(el) => setSelectedElementId(el?.id ?? null)}
               onDrillDown={handleDrillDown}
+              onConnectNodes={handleConnectNodes}
               onClearFilters={handleClearFilters}
             />
           ) : (
